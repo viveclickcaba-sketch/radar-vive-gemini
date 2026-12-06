@@ -97,20 +97,17 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 <main>
   <section id="ranking" class="on">
     <h2>Ranking</h2>
-    <div class="stack">
-      <button class="btn btn-red" id="btnBuscar">🔎 Buscar con Gemini</button>
-      <button class="btn btn-soft" id="btnPlanB">💬 Plan B: pedírselo a Gemini y pegar</button>
-    </div>
-    <div class="planb" id="planb" hidden>
+    <div class="planb" id="planb" style="margin-top:0">
       <ol>
-        <li>Tocá <b>Copiar pedido y abrir Gemini</b>.</li>
-        <li>Pegalo en el chat de Gemini y copiá toda su respuesta.</li>
+        <li>Tocá <b>Pedir ranking a mi Gemini</b>: se copia el pedido y se abre tu Gemini.</li>
+        <li>Pegalo en el chat y copiá toda la respuesta.</li>
         <li>Pegala acá abajo y tocá <b>Cargar ranking</b>.</li>
       </ol>
-      <button class="btn btn-white" id="btnCopyPrompt">📋 Copiar pedido y abrir Gemini</button>
-      <textarea id="pasteB" placeholder="Pegá acá la respuesta de Gemini" style="margin-top:8px;min-height:110px"></textarea>
-      <button class="btn btn-red" id="btnLoadB" style="margin-top:8px">Cargar ranking</button>
+      <button class="btn btn-red" id="btnCopyPrompt">💬 Pedir ranking a mi Gemini</button>
+      <textarea id="pasteB" placeholder="Pegá acá la respuesta de Gemini" style="margin-top:8px;min-height:90px"></textarea>
+      <button class="btn btn-white" id="btnLoadB" style="margin-top:8px">Cargar ranking</button>
     </div>
+    <button class="btn btn-soft btn-sm" id="btnBuscar" style="margin-top:8px">🔎 Buscar directo (necesita cupo de búsqueda)</button>
     <div class="chips" id="cityChips">
       <button class="chip city on" data-city="caba">CABA</button>
       <button class="chip city" data-city="mdp">Mar del Plata</button>
@@ -132,8 +129,17 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
     <input type="text" id="titulo" placeholder="Escribí un tema o elegí uno del ranking">
     <label class="lbl" for="ctx">Datos extra (opcional)</label>
     <textarea id="ctx" placeholder="Datos, fechas, lugar, link de la fuente original…"></textarea>
-    <label class="toggle"><input type="checkbox" id="useSearch" checked> Buscar datos en Google antes de redactar</label>
+    <label class="toggle"><input type="checkbox" id="useSearch"> Buscar datos en Google (solo si tu clave tiene cupo)</label>
     <button class="btn btn-red" id="btnRedactar">✨ Redactar todo con Gemini</button>
+    <button class="btn btn-soft" id="btnRedChat" style="margin-top:8px">💬 Redactar con mi Gemini (chat)</button>
+    <div class="planb" id="redChat" hidden>
+      <ol>
+        <li>Ya se copió el pedido y se abrió tu Gemini: pegalo en el chat.</li>
+        <li>Copiá toda la respuesta, pegala acá y tocá <b>Cargar redacción</b>.</li>
+      </ol>
+      <textarea id="pasteR" placeholder="Pegá acá la respuesta de Gemini" style="min-height:90px"></textarea>
+      <button class="btn btn-white" id="btnLoadR" style="margin-top:8px">Cargar redacción</button>
+    </div>
     <div id="redErr"></div>
     <div id="redOut" style="margin-top:12px"></div>
   </section>
@@ -296,7 +302,7 @@ function renderRank(){
   $('#rankErr').innerHTML='';
   if(!d||!d.items||!d.items.length){
     $('#rankMeta').textContent='';
-    $('#rankList').innerHTML='<div class="empty">Todavía no hay ranking de '+(tab==='noticias'?'noticias de '+CITIES[city].corto:'tendencias de Argentina')+'.<br>Tocá <b>Buscar con Gemini</b>.</div>';
+    $('#rankList').innerHTML='<div class="empty">Todavía no hay ranking de '+(tab==='noticias'?'noticias de '+CITIES[city].corto:'tendencias de Argentina')+'.<br>Tocá <b>Pedir ranking a mi Gemini</b>.</div>';
     $('#allSrc').innerHTML=''; return;
   }
   const mins=Math.round((Date.now()-d.at)/60000);
@@ -338,10 +344,9 @@ $('#btnBuscar').onclick=async()=>{
     saveRank(rankKey(),{items,all,via:'api',searchHtml:((meta||{}).searchEntryPoint||{}).renderedContent||''});
     renderRank();
   }catch(e){ $('#rankErr').innerHTML='<div class="err">'+esc(e.message)+'</div>'; }
-  b.disabled=false; b.innerHTML='🔎 Buscar con Gemini';
+  b.disabled=false; b.innerHTML='🔎 Buscar directo (necesita cupo de búsqueda)';
 };
 
-$('#btnPlanB').onclick=()=>{ const p=$('#planb'); p.hidden=!p.hidden; };
 $('#btnCopyPrompt').onclick=async()=>{ await copy(PROMPTS[tab]()+PLANB_EXTRA); window.open('https://gemini.google.com/app','_blank','noopener'); };
 $('#btnLoadB').onclick=()=>{
   $('#rankErr').innerHTML='';
@@ -349,7 +354,7 @@ $('#btnLoadB').onclick=()=>{
     let items=parseJSON($('#pasteB').value); if(!Array.isArray(items)) items=items.items||[];
     if(!items.length) throw new Error('No encontré temas en lo que pegaste.');
     items.sort((a,b)=>(b.puntaje||0)-(a.puntaje||0));
-    saveRank(rankKey(),{items,all:[],via:'chat'}); $('#pasteB').value=''; $('#planb').hidden=true; renderRank(); toast('Ranking cargado');
+    saveRank(rankKey(),{items,all:[],via:'chat'}); $('#pasteB').value=''; renderRank(); toast('Ranking cargado');
   }catch(e){ $('#rankErr').innerHTML='<div class="err">No pude leer la respuesta. Asegurate de copiar todo lo que respondió Gemini.</div>'; }
 };
 
@@ -389,10 +394,27 @@ $('#btnRedactar').onclick=async()=>{
   if(!t){ $('#redErr').innerHTML='<div class="err">Escribí un título o elegí uno del ranking.</div>'; return; }
   const b=$('#btnRedactar'); b.disabled=true; b.innerHTML='<span class="spin"></span> Redactando…';
   try{
-    const {text}=await gemini(promptRed(t,$('#ctx').value.trim()), $('#useSearch').checked);
-    lastRed=parseJSON(text); renderRed(lastRed);
+    const pr=promptRed(t,$('#ctx').value.trim());
+    let res;
+    try{ res=await gemini(pr, $('#useSearch').checked); }
+    catch(e){
+      if($('#useSearch').checked && /429/.test(e.message)){ toast('Sin cupo de búsqueda: redacto sin buscar'); res=await gemini(pr,false); }
+      else throw e;
+    }
+    lastRed=parseJSON(res.text); renderRed(lastRed);
   }catch(e){ $('#redErr').innerHTML='<div class="err">'+esc(e.message)+'</div>'; }
   b.disabled=false; b.innerHTML='✨ Redactar todo con Gemini';
+};
+$('#btnRedChat').onclick=async()=>{
+  const t=$('#titulo').value.trim(); $('#redErr').innerHTML='';
+  if(!t){ $('#redErr').innerHTML='<div class="err">Escribí un título o elegí uno del ranking.</div>'; return; }
+  await copy(promptRed(t,$('#ctx').value.trim())+'\nSi te falta algún dato, buscalo en Google antes de escribir.');
+  $('#redChat').hidden=false; window.open('https://gemini.google.com/app','_blank','noopener');
+};
+$('#btnLoadR').onclick=()=>{
+  $('#redErr').innerHTML='';
+  try{ lastRed=parseJSON($('#pasteR').value); renderRed(lastRed); $('#pasteR').value=''; $('#redChat').hidden=true; toast('Redacción cargada'); }
+  catch(e){ $('#redErr').innerHTML='<div class="err">No pude leer la respuesta. Asegurate de copiar todo lo que respondió Gemini.</div>'; }
 };
 function block(title, inner, actions){ return `<div class="card"><div class="out-h"><span>${title}</span><div style="display:flex;gap:6px">${actions||''}</div></div>${inner}</div>`; }
 function renderRed(r){
