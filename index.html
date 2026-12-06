@@ -3,83 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0b0b">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
 <title>Radar VIVE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Anton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0b0b;--card:#161616;--soft:#1e1e1e;--line:#2a2a2a;--ink:#f4f4f4;--muted:#8f8f8f;--red:#ff3b30;--red2:#ff8a80;--green:#16a34a}
+:root{--bg:#000;--card:#111;--soft:#1a1a1a;--line:#262626;--ink:#fff;--muted:#9a9a9a;--red:#FF0000;--red2:#ff5a5a;--green:#16a34a}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Montserrat",system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
 button,input,textarea,select{font:inherit;color:inherit}
 a{color:var(--red2)}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
-.logo{font-family:"Anton",Impact,sans-serif;font-size:26px;letter-spacing:.04em;color:var(--red);line-height:1}
-.logo small{font-family:"Archivo",sans-serif;font-size:13px;color:var(--ink);letter-spacing:0;margin-left:6px;font-weight:600}
+.ti{font-size:1.15em;vertical-align:-2px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--red);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo img{height:36px;display:block}
+.logo span{font-weight:800;font-size:11px;letter-spacing:.32em;color:var(--muted);border-left:1px solid var(--line);padding-left:10px}
 .hdr-right{margin-left:auto;display:flex;gap:8px;align-items:center}
-.icon-btn{background:var(--soft);border:0;border-radius:999px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer;font-size:18px}
-.desk-only{display:none}
-main{max-width:1180px;margin:0 auto;padding:14px 12px 96px}
+.icon-btn{background:none;border:1.5px solid var(--line);border-radius:6px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+.icon-btn .ti{font-size:20px}
+.desk-only{display:none!important}
+main{max-width:1180px;margin:0 auto;padding:16px 12px 96px}
 section{display:none}
 section.on{display:block}
 @media(min-width:900px){
-  main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding-bottom:30px}
+  main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding-bottom:30px}
   section{display:block}
   nav.bottom{display:none!important}
-  .desk-only{display:inline-flex}
-  #redaccion{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 90px);overflow:auto}
+  .desk-only{display:inline-flex!important}
+  #redaccion{position:sticky;top:78px;align-self:start;max-height:calc(100vh - 92px);overflow:auto}
 }
-h2{font-size:18px;margin:0 0 10px;font-weight:700}
-.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:600;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+h2{font-size:20px;margin:0 0 12px;font-weight:900;text-transform:uppercase;letter-spacing:.01em}
+.btn{border:0;border-radius:6px;padding:12px 14px;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn-red{background:var(--red);color:#fff}
-.btn-soft{background:var(--soft);color:#d6d6d6}
-.btn-white{background:var(--ink);color:#0b0b0b}
+.btn-soft{background:none;border:1.5px solid var(--line);color:#cfcfcf}
+.btn-white{background:#fff;color:#000}
 .btn-green{background:var(--green);color:#fff}
-.btn-sm{width:auto;padding:7px 11px;font-size:13px;border-radius:10px}
+.btn-sm{width:auto;padding:7px 11px;font-size:11px;border-radius:5px}
 .btn:disabled{opacity:.55;cursor:wait}
 .stack{display:flex;flex-direction:column;gap:8px}
-.chips{display:flex;gap:6px;margin:12px 0 8px;overflow-x:auto}
-.chip{border:0;background:var(--soft);border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;white-space:nowrap}
-.chip.on{background:var(--ink);color:#0b0b0b;font-weight:600}
-.meta{color:var(--muted);font-size:12.5px;margin:4px 0 8px}
-.card{background:var(--card);border-radius:14px;padding:12px 13px;margin-bottom:8px}
-.rank{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px}
-.score{font-family:"Anton",Impact,sans-serif;font-size:28px;line-height:1;color:var(--muted)}
+.chips{display:flex;gap:6px;margin:12px 0 6px;overflow-x:auto}
+.chip{background:none;border:1.5px solid var(--line);color:var(--muted);border-radius:4px;padding:6px 11px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.chip.on{border-color:#fff;color:#fff}
+.chip[data-tab]{border:0;border-radius:0;padding:6px 2px;margin-right:12px;border-bottom:2px solid transparent}
+.chip[data-tab].on{border-bottom-color:var(--red)}
+.meta{color:var(--muted);font-size:12px;margin:4px 0 8px}
+.card{background:var(--card);border-radius:4px;padding:13px 14px;margin-bottom:8px}
+.rank{display:block;border-left:3px solid #444}
+.rank.hot{border-left-color:var(--red)}
+.rank-top{display:flex;justify-content:space-between;align-items:center}
+.score{font-weight:900;font-size:24px;line-height:1;color:var(--muted)}
 .score.hot{color:var(--red)}.score.warm{color:var(--red2)}
-.rank h3{margin:0 0 3px;font-size:15.5px;line-height:1.3}
-.sec{display:inline-block;background:#2b0f0d;color:var(--red2);border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:600;margin-right:6px}
-.why{color:#bdbdbd;font-size:13.5px;margin:6px 0}
-.srcs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
-.srcs a{font-size:12px;background:var(--soft);color:#d6d6d6;text-decoration:none;border-radius:8px;padding:3px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.empty{border:1px dashed var(--line);border-radius:14px;padding:26px 16px;text-align:center;color:var(--muted)}
-.err{background:#2b0f0d;color:#ffb4ae;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:8px 0}
-label.lbl{display:block;color:var(--muted);font-size:12.5px;margin:10px 0 4px}
-input[type=text],input[type=password],input[type=url],textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px}
+.rank h3{margin:6px 0 4px;font-size:15px;line-height:1.25;font-weight:800;text-transform:uppercase}
+.sec{display:inline-block;color:var(--red);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.why{color:#b5b5b5;font-size:13px;font-weight:500;margin:6px 0}
+.srcs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.srcs a{font-size:11.5px;font-weight:600;border:1px solid var(--line);color:#cfcfcf;text-decoration:none;border-radius:4px;padding:3px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{border:1.5px dashed var(--line);border-radius:4px;padding:26px 16px;text-align:center;color:var(--muted);font-size:14px}
+.err{background:#2a0000;color:#ffb4b4;border-left:3px solid var(--red);padding:10px 12px;font-size:13px;margin:8px 0}
+label.lbl{display:block;color:var(--muted);font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin:12px 0 5px}
+input[type=text],input[type=password],input[type=url],textarea{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:10px;font-size:15px;font-weight:500}
 textarea{min-height:70px;resize:vertical}
-input:focus,textarea:focus{outline:none;border-color:var(--ink)}
-.toggle{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#cfcfcf;margin:10px 0}
+input:focus,textarea:focus{outline:none;border-color:#fff}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:#cfcfcf;margin:10px 0;font-weight:500}
 .toggle input{accent-color:var(--red);width:18px;height:18px}
-.out-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
-.out-h span{color:var(--red2);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
-.nota-t{font-size:18px;font-weight:700;line-height:1.25;margin:0 0 6px}
-.nota-b{color:#cfcfcf;font-weight:600;margin:0 0 10px}
-.txt p{margin:0 0 10px}
-.txt b{color:#fff}
-.kv{margin:2px 0}.kv i{color:var(--muted);font-style:normal}
-ol.sl{margin:4px 0 0;padding-left:20px}ol.sl li{margin-bottom:6px}
-.planb{background:var(--card);border-radius:14px;padding:12px;margin-top:8px}
-.planb ol{margin:6px 0 10px;padding-left:20px;color:#cfcfcf;font-size:13.5px}
-.searchbox{margin:8px 0;border-radius:10px;overflow:hidden;background:#fff}
+.out-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.out-h span{color:var(--red);font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:.08em}
+.nota-t{font-size:19px;font-weight:900;line-height:1.2;margin:0 0 6px}
+.nota-b{color:#cfcfcf;font-weight:700;margin:0 0 10px}
+.txt p{margin:0 0 10px;font-weight:500}
+.txt b{color:#fff;font-weight:800}
+.kv{margin:3px 0;font-weight:500}.kv i{color:var(--muted);font-style:normal;font-weight:700}
+ol.sl{margin:4px 0 0;padding-left:20px}ol.sl li{margin-bottom:7px;font-weight:500}
+.planb{background:var(--card);border-radius:4px;padding:12px;margin-top:8px}
+.planb ol{margin:4px 0 10px;padding-left:20px;color:#cfcfcf;font-size:13px;font-weight:500}
+.searchbox{margin:8px 0;border-radius:4px;overflow:hidden;background:#fff}
 .searchbox iframe{width:100%;border:0;height:64px;display:block}
-nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#0b0b0b;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(env(safe-area-inset-bottom) + 8px)}
-nav.bottom button,nav.bottom a{background:none;border:0;color:var(--muted);font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;cursor:pointer;min-width:80px}
-nav.bottom .ic{font-size:19px}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#000;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(env(safe-area-inset-bottom) + 8px)}
+nav.bottom button,nav.bottom a{background:none;border:0;color:#777;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;cursor:pointer;min-width:80px}
+nav.bottom .ti{font-size:21px}
 nav.bottom .on{color:var(--red)}
-dialog{background:#111;color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(460px,92vw);padding:18px}
-dialog::backdrop{background:rgba(0,0,0,.7)}
-.small{font-size:12.5px;color:var(--muted)}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#0b0b0b;padding:8px 14px;border-radius:999px;font-weight:600;font-size:13.5px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+dialog{background:#0d0d0d;color:var(--ink);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:6px;width:min(460px,92vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.75)}
+.small{font-size:12px;color:var(--muted);font-weight:500}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:#000;padding:8px 14px;border-radius:4px;font-weight:800;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -87,36 +95,36 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 </head>
 <body>
 <header>
-  <div class="logo">VIVE<small>radar</small></div>
+  <div class="logo"><img src="data:image/png;base64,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" alt="VIVE CABA"><span>RADAR</span></div>
   <div class="hdr-right">
-    <a class="btn btn-soft btn-sm desk-only" id="deskPlacas" target="_blank" rel="noopener">🖼 Placas</a>
-    <button class="icon-btn" id="gear" aria-label="Ajustes">⚙</button>
+    <a class="btn btn-soft btn-sm desk-only" id="deskPlacas" target="_blank" rel="noopener"><i class="ti ti-photo"></i> Placas</a>
+    <button class="icon-btn" id="gear" aria-label="Ajustes"><i class="ti ti-settings"></i></button>
   </div>
 </header>
 
 <main>
   <section id="ranking" class="on">
     <h2>Ranking</h2>
+    <div class="chips" id="cityChips" style="margin:0 0 12px">
+      <button class="chip city on" data-city="caba">CABA</button>
+      <button class="chip city" data-city="mdp">Mar del Plata</button>
+      <button class="chip city" data-city="lp">La Plata</button>
+    </div>
+    <div class="chips" style="margin:0 0 12px">
+      <button class="chip on" data-tab="noticias">Noticias</button>
+      <button class="chip" data-tab="tendencias">Tendencias y TT</button>
+    </div>
     <div class="planb" id="planb" style="margin-top:0">
       <ol>
         <li>Tocá <b>Pedir ranking a mi Gemini</b>: se copia el pedido y se abre tu Gemini.</li>
         <li>Pegalo en el chat y copiá toda la respuesta.</li>
         <li>Pegala acá abajo y tocá <b>Cargar ranking</b>.</li>
       </ol>
-      <button class="btn btn-red" id="btnCopyPrompt">💬 Pedir ranking a mi Gemini</button>
+      <button class="btn btn-red" id="btnCopyPrompt"><i class="ti ti-message-circle"></i> Pedir ranking a mi Gemini</button>
       <textarea id="pasteB" placeholder="Pegá acá la respuesta de Gemini" style="margin-top:8px;min-height:90px"></textarea>
       <button class="btn btn-white" id="btnLoadB" style="margin-top:8px">Cargar ranking</button>
     </div>
-    <button class="btn btn-soft btn-sm" id="btnBuscar" style="margin-top:8px">🔎 Buscar directo (necesita cupo de búsqueda)</button>
-    <div class="chips" id="cityChips">
-      <button class="chip city on" data-city="caba">CABA</button>
-      <button class="chip city" data-city="mdp">Mar del Plata</button>
-      <button class="chip city" data-city="lp">La Plata</button>
-    </div>
-    <div class="chips">
-      <button class="chip on" data-tab="noticias">Noticias</button>
-      <button class="chip" data-tab="tendencias">Tendencias y TT</button>
-    </div>
+    <button class="btn btn-soft btn-sm" id="btnBuscar" style="margin-top:8px"><i class="ti ti-search"></i> Buscar directo (necesita cupo de búsqueda)</button>
     <div class="meta" id="rankMeta"></div>
     <div id="rankErr"></div>
     <div id="rankList"></div>
@@ -130,8 +138,8 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
     <label class="lbl" for="ctx">Datos extra (opcional)</label>
     <textarea id="ctx" placeholder="Datos, fechas, lugar, link de la fuente original…"></textarea>
     <label class="toggle"><input type="checkbox" id="useSearch"> Buscar datos en Google (solo si tu clave tiene cupo)</label>
-    <button class="btn btn-red" id="btnRedactar">✨ Redactar todo con Gemini</button>
-    <button class="btn btn-soft" id="btnRedChat" style="margin-top:8px">💬 Redactar con mi Gemini (chat)</button>
+    <button class="btn btn-red" id="btnRedactar"><i class="ti ti-sparkles"></i> Redactar todo con Gemini</button>
+    <button class="btn btn-soft" id="btnRedChat" style="margin-top:8px"><i class="ti ti-message-circle"></i> Redactar con mi Gemini (chat)</button>
     <div class="planb" id="redChat" hidden>
       <ol>
         <li>Ya se copió el pedido y se abrió tu Gemini: pegalo en el chat.</li>
@@ -146,9 +154,9 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 </main>
 
 <nav class="bottom">
-  <button class="on" data-go="ranking"><span class="ic">🔥</span>Ranking</button>
-  <button data-go="redaccion"><span class="ic">✏️</span>Redacción</button>
-  <a id="navPlacas" target="_blank" rel="noopener"><span class="ic">🖼</span>Placas</a>
+  <button class="on" data-go="ranking"><i class="ti ti-flame"></i>Ranking</button>
+  <button data-go="redaccion"><i class="ti ti-pencil"></i>Redacción</button>
+  <a id="navPlacas" target="_blank" rel="noopener"><i class="ti ti-photo"></i>Placas</a>
 </nav>
 
 <dialog id="settings">
@@ -311,12 +319,12 @@ function renderRank(){
     const p=Number(it.puntaje)||0, cls=p>=85?'hot':p>=70?'warm':'';
     const src=(it.fuentes||[]).slice(0,4).map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.medio||host(f.url))}</a>`).join('');
     const tend=it.tendencia?`<div class="meta">${esc(it.origen||'')} · <b>${esc(it.tendencia)}</b></div>`:'';
-    return `<div class="card rank"><div class="score ${cls}">${p}</div><div>
+    return `<div class="card rank ${cls==='hot'?'hot':''}"><div>
+      <div class="rank-top"><span class="sec">${esc(it.seccion||'')}</span><span class="score ${cls}">${p}</span></div>
       <h3>${esc(it.titulo)}</h3>${tend}
-      <div><span class="sec">${esc(it.seccion||'')}</span></div>
       <div class="why">${esc(it.resumen||'')}${it.por_que?'<br><span style="color:var(--muted)">Por qué pega: '+esc(it.por_que)+'</span>':''}</div>
       ${src?'<div class="srcs">'+src+'</div>':''}
-      <button class="btn btn-red btn-sm" data-red="${i}">✏️ Redactar</button>
+      <button class="btn btn-white btn-sm" data-red="${i}"><i class="ti ti-pencil"></i> Redactar</button>
     </div></div>`;
   }).join('');
   const sb=d.searchHtml?'<div class="searchbox"><iframe sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="'+esc(d.searchHtml)+'"></iframe></div>':'';
@@ -344,7 +352,7 @@ $('#btnBuscar').onclick=async()=>{
     saveRank(rankKey(),{items,all,via:'api',searchHtml:((meta||{}).searchEntryPoint||{}).renderedContent||''});
     renderRank();
   }catch(e){ $('#rankErr').innerHTML='<div class="err">'+esc(e.message)+'</div>'; }
-  b.disabled=false; b.innerHTML='🔎 Buscar directo (necesita cupo de búsqueda)';
+  b.disabled=false; b.innerHTML='<i class="ti ti-search"></i> Buscar directo (necesita cupo de búsqueda)';
 };
 
 $('#btnCopyPrompt').onclick=async()=>{ await copy(PROMPTS[tab]()+PLANB_EXTRA); window.open('https://gemini.google.com/app','_blank','noopener'); };
@@ -369,24 +377,46 @@ function toRedaccion(it, c){
 }
 function promptRed(t,ctx){
   const C=CITIES[redCity];
-  return `Sos redactor de ${C.medio}, medio digital de ${C.nombre}. Hoy es ${hoy()}.
-Escribí para el público de ${C.corto}: si el tema es nacional, contá cómo impacta en ${C.corto}.
+  return `Sos redactor y community manager de ${C.medio}, un medio digital de ${C.nombre} con mucha llegada en Instagram. Hoy es ${hoy()}.
+Público: gente de ${C.corto}, de 20 a 45 años, que lee desde el celular. Si el tema es nacional, contá cómo impacta en ${C.corto}.
 Tema: "${t}"
 ${ctx?'Datos que ya tengo:\n'+ctx+'\n':''}
-Escribí en español rioplatense, claro y neutral. Reglas:
-- Títulos concisos, sin vueltas, que resuman bien la info y sean clickeables.
-- Historias, carrusel y portada de reel: títulos con gancho e intrigantes, estilo revista de actualidad.
-- NUNCA nombres otros medios de comunicación ni digas "según medios" o "distintos medios informaron". Atribuí solo a fuentes originales (organismos, protagonistas, comunicados, datos oficiales).
-- En la nota marcá lo más importante con **doble asterisco**.
-- No inventes datos: si algo no está confirmado, no lo pongas.
+CÓMO ESCRIBIR (muy importante):
+- Español rioplatense natural, como habla un periodista porteño joven. Usá "vos". Nada de español neutro ni frases de traductor.
+- Frases cortas y directas. Cero relleno, cero frases hechas ("en un hecho sin precedentes", "no pasó desapercibido", "generó revuelo", "lo que tenés que saber", "te contamos").
+- Datos concretos primero: quién, qué, cuándo, dónde, cuánto.
+- NUNCA nombres otros medios ni digas "según medios" o "distintos medios informaron". Atribuí solo a fuentes originales (organismos, protagonistas, comunicados oficiales).
+- No inventes nada. Si un dato no está confirmado, no lo pongas.
+
+TÍTULOS:
+- Nota: concreto, con el dato central, sin vueltas, máximo 90 caracteres. Que resuma la noticia y den ganas de entrar.
+- Historia, portada de carrusel y portada de reel: estilo revista de actualidad (tipo Revista Gente): un gancho que genere intriga pero que diga de qué se trata. Máximo 60 caracteres. Sin signos de exclamación ni clickbait vacío.
+- Bajadas (lo que va en rojo arriba del título): 2 a 5 palabras que ubiquen el tema (ej.: "Alerta amarilla en CABA", "Subte · Línea B"). Sin punto final.
+- Nada de emojis en los títulos.
+
+COPY DE INSTAGRAM:
+- Primera línea: gancho fuerte con el dato más llamativo.
+- Después 2 o 3 líneas cortas con lo esencial.
+- Cerrá con una pregunta o invitación a comentar.
+- Máximo 2 emojis en todo el texto.
+- 3 a 5 hashtags al final, uno de la ciudad.
+- PROHIBIDO: "link en la bio", "nota completa en vive.click", "más info en el link".
+
+CARRUSEL (estructura viral, 5 slides):
+1. Portada: bajada + título gancho.
+2. Contexto: qué pasó.
+3. y 4. Cuerpo: una sola idea por slide, título corto + texto breve. Podés usar viñetas empezando la línea con "- ".
+5. Síntesis o dato de servicio + llamado a la acción (comentar, guardar, compartir).
+
+NOTA: 4 a 6 párrafos cortos. Marcá con **doble asterisco** lo más importante de cada párrafo (2 a 5 palabras, no oraciones enteras).
+
 Respondé SOLO con un JSON (sin texto antes ni después) con esta forma exacta:
-{"nota":{"titulo":"","bajada":"","cuerpo":"4 a 6 párrafos separados por salto de línea"},
-"copy":"texto para Instagram con gancho, 2 a 4 líneas, cerrando con 3 a 5 hashtags, uno de la ciudad",
-"historia":{"bajada":"frase corta arriba del título","titulo":"título corto e intrigante"},
-"carrusel":[{"titulo":"","texto":""}],
+{"nota":{"titulo":"","bajada":"","cuerpo":"párrafos separados por salto de línea"},
+"copy":"",
+"historia":{"bajada":"","titulo":""},
+"carrusel":[{"bajada":"solo en la slide 1","titulo":"","texto":"vacío en la slide 1"},{"titulo":"","texto":""}],
 "reel":{"portada_bajada":"","portada_titulo":"","guion":["escena 1: texto en pantalla / voz en off"]},
-"x":"post para X de máximo 280 caracteres"}
-El carrusel tiene 5 slides: 1 portada con gancho, 2 qué pasó, 3 datos clave, 4 contexto, 5 cierre.`;
+"x":"post para X de máximo 280 caracteres, directo, con el dato principal y 1 o 2 hashtags"}`;
 }
 $('#btnRedactar').onclick=async()=>{
   const t=$('#titulo').value.trim();
@@ -403,7 +433,7 @@ $('#btnRedactar').onclick=async()=>{
     }
     lastRed=parseJSON(res.text); renderRed(lastRed);
   }catch(e){ $('#redErr').innerHTML='<div class="err">'+esc(e.message)+'</div>'; }
-  b.disabled=false; b.innerHTML='✨ Redactar todo con Gemini';
+  b.disabled=false; b.innerHTML='<i class="ti ti-sparkles"></i> Redactar todo con Gemini';
 };
 $('#btnRedChat').onclick=async()=>{
   const t=$('#titulo').value.trim(); $('#redErr').innerHTML='';
@@ -422,11 +452,11 @@ function renderRed(r){
   const html=[
     block('Nota', `<div class="nota-t">${esc(n.titulo)}</div><div class="nota-b">${esc(n.bajada)}</div><div class="txt">${paras(n.cuerpo)}</div>`, '<button class="btn btn-soft btn-sm" data-cp="nota">Copiar</button>'),
     block('Copy', `<div class="txt">${paras(r.copy)}</div>`, '<button class="btn btn-soft btn-sm" data-cp="copy">Copiar</button>'),
-    block('Historia', `<div class="kv"><i>Bajada:</i> ${esc(h.bajada)}</div><div class="kv"><i>Título:</i> <b>${esc(h.titulo)}</b></div>`, '<button class="btn btn-white btn-sm" data-pl="historia">🖼 Mandar a Placas</button>'),
-    block('Carrusel · '+car.length+' slides', `<ol class="sl">${car.map(s=>`<li><b>${esc(s.titulo)}</b><br><span style="color:#cfcfcf">${esc(s.texto)}</span></li>`).join('')}</ol>`, '<button class="btn btn-white btn-sm" data-pl="carrusel">🖼 Mandar a Placas</button>'),
-    block('Reel', `<div class="kv"><i>Portada:</i> ${esc(re.portada_bajada)} · <b>${esc(re.portada_titulo)}</b></div><ol class="sl">${(re.guion||[]).map(g=>`<li>${esc(g)}</li>`).join('')}</ol>`, '<button class="btn btn-soft btn-sm" data-cp="reel">Copiar</button><button class="btn btn-white btn-sm" data-pl="reel">🖼 Placas</button>'),
+    block('Historia', `<div class="kv"><i>Bajada:</i> ${esc(h.bajada)}</div><div class="kv"><i>Título:</i> <b>${esc(h.titulo)}</b></div>`, '<button class="btn btn-white btn-sm" data-pl="historia"><i class="ti ti-photo"></i> Mandar a Placas</button>'),
+    block('Carrusel · '+car.length+' slides', `<ol class="sl">${car.map(s=>`<li>${s.bajada?`<span class="sec">${esc(s.bajada)}</span><br>`:''}<b>${esc(s.titulo)}</b>${s.texto?`<br><span style="color:#cfcfcf;white-space:pre-line">${esc(s.texto)}</span>`:''}</li>`).join('')}</ol>`, '<button class="btn btn-white btn-sm" data-pl="carrusel"><i class="ti ti-photo"></i> Mandar a Placas</button>'),
+    block('Reel', `<div class="kv"><i>Portada:</i> ${esc(re.portada_bajada)} · <b>${esc(re.portada_titulo)}</b></div><ol class="sl">${(re.guion||[]).map(g=>`<li>${esc(g)}</li>`).join('')}</ol>`, '<button class="btn btn-soft btn-sm" data-cp="reel">Copiar</button><button class="btn btn-white btn-sm" data-pl="reel"><i class="ti ti-photo"></i> Placas</button>'),
     block('Post de X', `<div class="txt"><p>${esc(r.x)}</p></div><div class="small">${String(r.x||'').length}/280</div>`, '<button class="btn btn-soft btn-sm" data-cp="x">Copiar</button>'),
-    `<a class="btn btn-green" href="${esc(cfg().cobrar)}" target="_blank" rel="noopener" style="text-decoration:none">💵 Registrar nota para cobrar</a>`
+    `<a class="btn btn-green" href="${esc(cfg().cobrar)}" target="_blank" rel="noopener" style="text-decoration:none"><i class="ti ti-cash"></i> Registrar nota para cobrar</a>`
   ].join('');
   $('#redOut').innerHTML=html;
   document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copy(copyText(b.dataset.cp)));
