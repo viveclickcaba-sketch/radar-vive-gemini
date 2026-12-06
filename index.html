@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b">
+<title>Radar VIVE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Anton&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0b;--card:#161616;--soft:#1e1e1e;--line:#2a2a2a;--ink:#f4f4f4;--muted:#8f8f8f;--red:#ff3b30;--red2:#ff8a80;--green:#16a34a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--red2)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
+.logo{font-family:"Anton",Impact,sans-serif;font-size:26px;letter-spacing:.04em;color:var(--red);line-height:1}
+.logo small{font-family:"Archivo",sans-serif;font-size:13px;color:var(--ink);letter-spacing:0;margin-left:6px;font-weight:600}
+.hdr-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.icon-btn{background:var(--soft);border:0;border-radius:999px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer;font-size:18px}
+.desk-only{display:none}
+main{max-width:1180px;margin:0 auto;padding:14px 12px 96px}
+section{display:none}
+section.on{display:block}
+@media(min-width:900px){
+  main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding-bottom:30px}
+  section{display:block}
+  nav.bottom{display:none!important}
+  .desk-only{display:inline-flex}
+  #redaccion{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 90px);overflow:auto}
+}
+h2{font-size:18px;margin:0 0 10px;font-weight:700}
+.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:600;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-red{background:var(--red);color:#fff}
+.btn-soft{background:var(--soft);color:#d6d6d6}
+.btn-white{background:var(--ink);color:#0b0b0b}
+.btn-green{background:var(--green);color:#fff}
+.btn-sm{width:auto;padding:7px 11px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.55;cursor:wait}
+.stack{display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;gap:6px;margin:12px 0 8px;overflow-x:auto}
+.chip{border:0;background:var(--soft);border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--ink);color:#0b0b0b;font-weight:600}
+.meta{color:var(--muted);font-size:12.5px;margin:4px 0 8px}
+.card{background:var(--card);border-radius:14px;padding:12px 13px;margin-bottom:8px}
+.rank{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px}
+.score{font-family:"Anton",Impact,sans-serif;font-size:28px;line-height:1;color:var(--muted)}
+.score.hot{color:var(--red)}.score.warm{color:var(--red2)}
+.rank h3{margin:0 0 3px;font-size:15.5px;line-height:1.3}
+.sec{display:inline-block;background:#2b0f0d;color:var(--red2);border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:600;margin-right:6px}
+.why{color:#bdbdbd;font-size:13.5px;margin:6px 0}
+.srcs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.srcs a{font-size:12px;background:var(--soft);color:#d6d6d6;text-decoration:none;border-radius:8px;padding:3px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:26px 16px;text-align:center;color:var(--muted)}
+.err{background:#2b0f0d;color:#ffb4ae;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:8px 0}
+label.lbl{display:block;color:var(--muted);font-size:12.5px;margin:10px 0 4px}
+input[type=text],input[type=password],input[type=url],textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px}
+textarea{min-height:70px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--ink)}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#cfcfcf;margin:10px 0}
+.toggle input{accent-color:var(--red);width:18px;height:18px}
+.out-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.out-h span{color:var(--red2);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.nota-t{font-size:18px;font-weight:700;line-height:1.25;margin:0 0 6px}
+.nota-b{color:#cfcfcf;font-weight:600;margin:0 0 10px}
+.txt p{margin:0 0 10px}
+.txt b{color:#fff}
+.kv{margin:2px 0}.kv i{color:var(--muted);font-style:normal}
+ol.sl{margin:4px 0 0;padding-left:20px}ol.sl li{margin-bottom:6px}
+.planb{background:var(--card);border-radius:14px;padding:12px;margin-top:8px}
+.planb ol{margin:6px 0 10px;padding-left:20px;color:#cfcfcf;font-size:13.5px}
+.searchbox{margin:8px 0;border-radius:10px;overflow:hidden;background:#fff}
+.searchbox iframe{width:100%;border:0;height:64px;display:block}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#0b0b0b;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(env(safe-area-inset-bottom) + 8px)}
+nav.bottom button,nav.bottom a{background:none;border:0;color:var(--muted);font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;cursor:pointer;min-width:80px}
+nav.bottom .ic{font-size:19px}
+nav.bottom .on{color:var(--red)}
+dialog{background:#111;color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(460px,92vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.small{font-size:12.5px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#0b0b0b;padding:8px 14px;border-radius:999px;font-weight:600;font-size:13.5px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">VIVE<small>radar</small></div>
+  <div class="hdr-right">
+    <a class="btn btn-soft btn-sm desk-only" id="deskPlacas" target="_blank" rel="noopener">🖼 Placas</a>
+    <button class="icon-btn" id="gear" aria-label="Ajustes">⚙</button>
+  </div>
+</header>
+
+<main>
+  <section id="ranking" class="on">
+    <h2>Ranking</h2>
+    <div class="stack">
+      <button class="btn btn-red" id="btnBuscar">🔎 Buscar con Gemini</button>
+      <button class="btn btn-soft" id="btnPlanB">💬 Plan B: pedírselo a Gemini y pegar</button>
+    </div>
+    <div class="planb" id="planb" hidden>
+      <ol>
+        <li>Tocá <b>Copiar pedido y abrir Gemini</b>.</li>
+        <li>Pegalo en el chat de Gemini y copiá toda su respuesta.</li>
+        <li>Pegala acá abajo y tocá <b>Cargar ranking</b>.</li>
+      </ol>
+      <button class="btn btn-white" id="btnCopyPrompt">📋 Copiar pedido y abrir Gemini</button>
+      <textarea id="pasteB" placeholder="Pegá acá la respuesta de Gemini" style="margin-top:8px;min-height:110px"></textarea>
+      <button class="btn btn-red" id="btnLoadB" style="margin-top:8px">Cargar ranking</button>
+    </div>
+    <div class="chips">
+      <button class="chip on" data-tab="noticias">Noticias</button>
+      <button class="chip" data-tab="tendencias">Tendencias y TT</button>
+    </div>
+    <div class="meta" id="rankMeta"></div>
+    <div id="rankErr"></div>
+    <div id="rankList"></div>
+    <div id="allSrc"></div>
+  </section>
+
+  <section id="redaccion">
+    <h2>Redacción</h2>
+    <label class="lbl" for="titulo">Título (del ranking o escribí uno)</label>
+    <input type="text" id="titulo" placeholder="Escribí un tema o elegí uno del ranking">
+    <label class="lbl" for="ctx">Datos extra (opcional)</label>
+    <textarea id="ctx" placeholder="Datos, fechas, lugar, link de la fuente original…"></textarea>
+    <label class="toggle"><input type="checkbox" id="useSearch" checked> Buscar datos en Google antes de redactar</label>
+    <button class="btn btn-red" id="btnRedactar">✨ Redactar todo con Gemini</button>
+    <div id="redErr"></div>
+    <div id="redOut" style="margin-top:12px"></div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <button class="on" data-go="ranking"><span class="ic">🔥</span>Ranking</button>
+  <button data-go="redaccion"><span class="ic">✏️</span>Redacción</button>
+  <a id="navPlacas" target="_blank" rel="noopener"><span class="ic">🖼</span>Placas</a>
+</nav>
+
+<dialog id="settings">
+  <h2>Ajustes</h2>
+  <p class="small">Todo se guarda solo en este navegador. La clave no se sube a ningún lado.</p>
+  <label class="lbl" for="sKey">Clave de Gemini</label>
+  <input type="password" id="sKey" placeholder="AIza…" autocomplete="off">
+  <p class="small">Sacala gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. No actives facturación.</p>
+  <label class="lbl" for="sModel">Modelo de Gemini</label>
+  <input type="text" id="sModel" placeholder="gemini-2.5-flash">
+  <p class="small">Si aparece un error de cupo o "no disponible", probá con <b>gemini-2.5-flash-lite</b>.</p>
+  <label class="lbl" for="sPlacas">Link de Placas VIVE</label>
+  <input type="url" id="sPlacas">
+  <label class="lbl" for="sCobrar">Link para registrar notas</label>
+  <input type="url" id="sCobrar">
+  <div class="stack" style="margin-top:14px">
+    <button class="btn btn-red" id="sSave">Guardar</button>
+    <button class="btn btn-soft" id="sClose">Cerrar</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+};
+const DEF = {
+  model: 'gemini-2.5-flash',
+  placas: 'https://viveclickcaba-sketch.github.io/Placas-vive/',
+  cobrar: 'https://producciones-ba-zebra.netlify.app/'
+};
+const cfg = () => ({
+  key: LS.get('rv_key',''),
+  model: LS.get('rv_model','') || DEF.model,
+  placas: LS.get('rv_placas','') || DEF.placas,
+  cobrar: LS.get('rv_cobrar','') || DEF.cobrar
+});
+
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function rich(s){ return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'); }
+function paras(s){ return String(s||'').split(/\n{1,}/).filter(x=>x.trim()).map(p=>'<p>'+rich(p.trim())+'</p>').join(''); }
+function plain(s){ return String(s||'').replace(/\*\*(.+?)\*\*/g,'$1'); }
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('on'),1800); }
+async function copy(t){
+  try{ await navigator.clipboard.writeText(t); }
+  catch(e){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand('copy');}catch(_){} a.remove(); }
+  toast('Copiado');
+}
+function hoy(){ return new Date().toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+function host(u){ try{ return new URL(u).hostname.replace(/^www\./,''); }catch(e){ return 'fuente'; } }
+
+/* ---------- Navegación ---------- */
+function go(id){
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on', s.id===id));
+  document.querySelectorAll('nav.bottom [data-go]').forEach(b=>b.classList.toggle('on', b.dataset.go===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('nav.bottom [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+function setLinks(){ const c=cfg(); $('#navPlacas').href=c.placas; $('#deskPlacas').href=c.placas; }
+
+/* ---------- Ajustes ---------- */
+function openSettings(){ const c=cfg(); $('#sKey').value=c.key; $('#sModel').value=LS.get('rv_model',''); $('#sPlacas').value=c.placas; $('#sCobrar').value=c.cobrar; $('#settings').showModal(); }
+$('#gear').onclick=openSettings;
+$('#sClose').onclick=()=>$('#settings').close();
+$('#sSave').onclick=()=>{
+  LS.set('rv_key',$('#sKey').value.trim()); LS.set('rv_model',$('#sModel').value.trim());
+  LS.set('rv_placas',$('#sPlacas').value.trim()); LS.set('rv_cobrar',$('#sCobrar').value.trim());
+  setLinks(); $('#settings').close(); toast('Guardado');
+};
+
+/* ---------- Gemini ---------- */
+async function gemini(prompt, search){
+  const c=cfg();
+  if(!c.key){ openSettings(); throw new Error('Primero pegá tu clave de Gemini en Ajustes.'); }
+  const body={ contents:[{role:'user',parts:[{text:prompt}]}], generationConfig:{temperature:0.5} };
+  if(search) body.tools=[{google_search:{}}];
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(c.model)+':generateContent',{
+    method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':c.key}, body:JSON.stringify(body)
+  });
+  if(!r.ok){
+    let m=''; try{ m=(await r.json()).error.message||''; }catch(e){}
+    if(r.status===429) throw new Error('Se terminó el cupo gratis por ahora. Usá el plan B o probá más tarde (o cambiá el modelo en Ajustes).');
+    if(r.status===400 && /api key/i.test(m)) throw new Error('La clave de Gemini no es válida. Revisala en Ajustes.');
+    if(r.status===403) throw new Error('La clave no tiene permiso. Revisala en Ajustes.');
+    throw new Error('Gemini respondió con un error ('+r.status+'). '+m);
+  }
+  const j=await r.json();
+  const cand=(j.candidates||[])[0]||{};
+  const text=((cand.content||{}).parts||[]).map(p=>p.text||'').join('');
+  if(!text) throw new Error('Gemini no devolvió texto. Probá de nuevo.');
+  return {text, meta:cand.groundingMetadata||null};
+}
+function parseJSON(text){
+  let t=text.replace(/```json/gi,'').replace(/```/g,'').trim();
+  const fo=t.indexOf('{'), fa=t.indexOf('[');
+  let start, endCh;
+  if(fa!==-1 && (fo===-1 || fa<fo)){ start=fa; endCh=']'; } else { start=fo; endCh='}'; }
+  const end=t.lastIndexOf(endCh);
+  if(start===-1||end===-1) throw new Error('No pude leer la respuesta de Gemini. Probá de nuevo.');
+  return JSON.parse(t.slice(start,end+1));
+}
+/* Une cada tema con las fuentes reales de la búsqueda de Google */
+function mapSources(text, meta, items){
+  const chunks=((meta||{}).groundingChunks||[]).map(c=>c.web).filter(Boolean);
+  const supports=(meta||{}).groundingSupports||[];
+  const enc=new TextEncoder();
+  const pos=items.map(it=>{ const i=text.indexOf(JSON.stringify(String(it.titulo||'')).slice(1,-1)); return i<0?-1:enc.encode(text.slice(0,i)).length; });
+  items.forEach((it,k)=>{
+    const a=pos[k]; if(a<0){ it.fuentes=it.fuentes||[]; return; }
+    const nexts=pos.filter(p=>p>a); const b=nexts.length?Math.min(...nexts):Infinity;
+    const idx=new Set();
+    supports.forEach(s=>{ const st=(s.segment||{}).startIndex||0; if(st>=a && st<b) (s.groundingChunkIndices||[]).forEach(n=>idx.add(n)); });
+    it.fuentes=[...idx].map(n=>chunks[n]).filter(Boolean).map(w=>({medio:w.title||host(w.uri),url:w.uri}));
+  });
+  return chunks.map(w=>({medio:w.title||host(w.uri),url:w.uri}));
+}
+
+/* ---------- Ranking ---------- */
+let tab='noticias';
+const PROMPTS={
+  noticias:()=>`Sos editor de VIVE CABA, un medio digital de la Ciudad de Buenos Aires. Hoy es ${hoy()} (hora de Argentina).
+Buscá en Google las noticias más importantes y con más repercusión de las últimas 12 horas en Argentina, con prioridad para la Ciudad de Buenos Aires, y armá un ranking de 10 temas.
+Puntaje de 0 a 100 según: cantidad de fuentes que lo cubren, qué tan reciente es, si es tendencia en búsquedas o redes, e interés para el público de CABA.
+Respondé SOLO con un JSON (sin texto antes ni después), un array de objetos con esta forma:
+[{"titulo":"título conciso, claro y clickeable, sin vueltas","resumen":"2 frases con los datos clave","seccion":"CABA|Política|Economía|Sociedad|Cultura|Espectáculos|Deportes|Internacional","puntaje":90,"por_que":"por qué pega, en una frase"}]
+Ordenalo de mayor a menor puntaje. No nombres medios de comunicación en los textos.`,
+  tendencias:()=>`Sos editor de VIVE CABA, un medio digital de la Ciudad de Buenos Aires. Hoy es ${hoy()} (hora de Argentina).
+Buscá en Google cuáles son AHORA las tendencias de búsqueda de Google en Argentina y los trending topics de X (Twitter) en Argentina, y explicá qué pasó en cada una. Armá un ranking de 10.
+Puntaje de 0 a 100 según volumen de conversación, qué tan reciente es e interés para el público de CABA.
+Respondé SOLO con un JSON (sin texto antes ni después), un array de objetos con esta forma:
+[{"titulo":"título conciso y clickeable que explique la tendencia","tendencia":"el término o #hashtag tal cual","origen":"Google|X","resumen":"2 frases sobre por qué es tendencia","seccion":"CABA|Política|Economía|Sociedad|Cultura|Espectáculos|Deportes|Internacional","puntaje":90,"por_que":"por qué sirve para publicar, en una frase"}]
+Ordenalo de mayor a menor puntaje. No nombres medios de comunicación en los textos.`
+};
+const PLANB_EXTRA=`\nSumá a cada objeto un campo "fuentes": [{"medio":"nombre del sitio","url":"link directo a la nota"}] con los links reales que encontraste.`;
+
+function saveRank(t, data){ LS.set('rv_rank_'+t, JSON.stringify({at:Date.now(), ...data})); }
+function loadRank(t){ try{ return JSON.parse(LS.get('rv_rank_'+t,'')||'null'); }catch(e){ return null; } }
+
+function renderRank(){
+  const d=loadRank(tab);
+  $('#rankErr').innerHTML='';
+  if(!d||!d.items||!d.items.length){
+    $('#rankMeta').textContent='';
+    $('#rankList').innerHTML='<div class="empty">Todavía no hay ranking de '+(tab==='noticias'?'noticias':'tendencias')+'.<br>Tocá <b>Buscar con Gemini</b>.</div>';
+    $('#allSrc').innerHTML=''; return;
+  }
+  const mins=Math.round((Date.now()-d.at)/60000);
+  $('#rankMeta').textContent='Actualizado '+(mins<1?'recién':mins<60?'hace '+mins+' min':'hace '+Math.round(mins/60)+' h')+' · '+d.items.length+' temas'+(d.via==='chat'?' · desde el chat de Gemini':'');
+  $('#rankList').innerHTML=d.items.map((it,i)=>{
+    const p=Number(it.puntaje)||0, cls=p>=85?'hot':p>=70?'warm':'';
+    const src=(it.fuentes||[]).slice(0,4).map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.medio||host(f.url))}</a>`).join('');
+    const tend=it.tendencia?`<div class="meta">${esc(it.origen||'')} · <b>${esc(it.tendencia)}</b></div>`:'';
+    return `<div class="card rank"><div class="score ${cls}">${p}</div><div>
+      <h3>${esc(it.titulo)}</h3>${tend}
+      <div><span class="sec">${esc(it.seccion||'')}</span></div>
+      <div class="why">${esc(it.resumen||'')}${it.por_que?'<br><span style="color:var(--muted)">Por qué pega: '+esc(it.por_que)+'</span>':''}</div>
+      ${src?'<div class="srcs">'+src+'</div>':''}
+      <button class="btn btn-red btn-sm" data-red="${i}">✏️ Redactar</button>
+    </div></div>`;
+  }).join('');
+  const sb=d.searchHtml?'<div class="searchbox"><iframe sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="'+esc(d.searchHtml)+'"></iframe></div>':'';
+  const all=(d.all||[]).map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.medio)}</a>`).join('');
+  $('#allSrc').innerHTML=(sb||all)?`<div class="card"><div class="out-h"><span>Fuentes de la búsqueda</span></div>${sb}<div class="srcs">${all}</div></div>`:'';
+  document.querySelectorAll('[data-red]').forEach(b=>b.onclick=()=>toRedaccion(d.items[+b.dataset.red]));
+}
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+  tab=c.dataset.tab; document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c)); renderRank();
+});
+
+$('#btnBuscar').onclick=async()=>{
+  const b=$('#btnBuscar'); b.disabled=true; b.innerHTML='<span class="spin"></span> Buscando en Google…';
+  $('#rankErr').innerHTML='';
+  try{
+    const {text,meta}=await gemini(PROMPTS[tab](), true);
+    let items=parseJSON(text); if(!Array.isArray(items)) items=items.items||[];
+    items.sort((a,b)=>(b.puntaje||0)-(a.puntaje||0));
+    const all=mapSources(text,meta,items);
+    saveRank(tab,{items,all,via:'api',searchHtml:((meta||{}).searchEntryPoint||{}).renderedContent||''});
+    renderRank();
+  }catch(e){ $('#rankErr').innerHTML='<div class="err">'+esc(e.message)+'</div>'; }
+  b.disabled=false; b.innerHTML='🔎 Buscar con Gemini';
+};
+
+$('#btnPlanB').onclick=()=>{ const p=$('#planb'); p.hidden=!p.hidden; };
+$('#btnCopyPrompt').onclick=async()=>{ await copy(PROMPTS[tab]()+PLANB_EXTRA); window.open('https://gemini.google.com/app','_blank','noopener'); };
+$('#btnLoadB').onclick=()=>{
+  $('#rankErr').innerHTML='';
+  try{
+    let items=parseJSON($('#pasteB').value); if(!Array.isArray(items)) items=items.items||[];
+    if(!items.length) throw new Error('No encontré temas en lo que pegaste.');
+    items.sort((a,b)=>(b.puntaje||0)-(a.puntaje||0));
+    saveRank(tab,{items,all:[],via:'chat'}); $('#pasteB').value=''; $('#planb').hidden=true; renderRank(); toast('Ranking cargado');
+  }catch(e){ $('#rankErr').innerHTML='<div class="err">No pude leer la respuesta. Asegurate de copiar todo lo que respondió Gemini.</div>'; }
+};
+
+/* ---------- Redacción ---------- */
+let lastRed=null;
+function toRedaccion(it){
+  $('#titulo').value=it.titulo||'';
+  const f=(it.fuentes||[]).map(x=>(x.medio||'')+' '+(x.url||'')).join('\n');
+  $('#ctx').value=[it.resumen, it.tendencia?('Tendencia: '+it.tendencia):'', f?('Fuentes:\n'+f):''].filter(Boolean).join('\n');
+  $('#redOut').innerHTML=''; go('redaccion'); $('#titulo').focus();
+}
+function promptRed(t,ctx){
+  return `Sos redactor de VIVE CABA, medio digital de la Ciudad de Buenos Aires. Hoy es ${hoy()}.
+Tema: "${t}"
+${ctx?'Datos que ya tengo:\n'+ctx+'\n':''}
+Escribí en español rioplatense, claro y neutral. Reglas:
+- Títulos concisos, sin vueltas, que resuman bien la info y sean clickeables.
+- Historias, carrusel y portada de reel: títulos con gancho e intrigantes, estilo revista de actualidad.
+- NUNCA nombres otros medios de comunicación ni digas "según medios" o "distintos medios informaron". Atribuí solo a fuentes originales (organismos, protagonistas, comunicados, datos oficiales).
+- En la nota marcá lo más importante con **doble asterisco**.
+- No inventes datos: si algo no está confirmado, no lo pongas.
+Respondé SOLO con un JSON (sin texto antes ni después) con esta forma exacta:
+{"nota":{"titulo":"","bajada":"","cuerpo":"4 a 6 párrafos separados por salto de línea"},
+"copy":"texto para Instagram con gancho, 2 a 4 líneas, cerrando con 3 a 5 hashtags",
+"historia":{"bajada":"frase corta arriba del título","titulo":"título corto e intrigante"},
+"carrusel":[{"titulo":"","texto":""}],
+"reel":{"portada_bajada":"","portada_titulo":"","guion":["escena 1: texto en pantalla / voz en off"]},
+"x":"post para X de máximo 280 caracteres"}
+El carrusel tiene 5 slides: 1 portada con gancho, 2 qué pasó, 3 datos clave, 4 contexto, 5 cierre.`;
+}
+$('#btnRedactar').onclick=async()=>{
+  const t=$('#titulo').value.trim();
+  $('#redErr').innerHTML='';
+  if(!t){ $('#redErr').innerHTML='<div class="err">Escribí un título o elegí uno del ranking.</div>'; return; }
+  const b=$('#btnRedactar'); b.disabled=true; b.innerHTML='<span class="spin"></span> Redactando…';
+  try{
+    const {text}=await gemini(promptRed(t,$('#ctx').value.trim()), $('#useSearch').checked);
+    lastRed=parseJSON(text); renderRed(lastRed);
+  }catch(e){ $('#redErr').innerHTML='<div class="err">'+esc(e.message)+'</div>'; }
+  b.disabled=false; b.innerHTML='✨ Redactar todo con Gemini';
+};
+function block(title, inner, actions){ return `<div class="card"><div class="out-h"><span>${title}</span><div style="display:flex;gap:6px">${actions||''}</div></div>${inner}</div>`; }
+function renderRed(r){
+  const n=r.nota||{}, h=r.historia||{}, re=r.reel||{}, car=r.carrusel||[];
+  const html=[
+    block('Nota', `<div class="nota-t">${esc(n.titulo)}</div><div class="nota-b">${esc(n.bajada)}</div><div class="txt">${paras(n.cuerpo)}</div>`, '<button class="btn btn-soft btn-sm" data-cp="nota">Copiar</button>'),
+    block('Copy', `<div class="txt">${paras(r.copy)}</div>`, '<button class="btn btn-soft btn-sm" data-cp="copy">Copiar</button>'),
+    block('Historia', `<div class="kv"><i>Bajada:</i> ${esc(h.bajada)}</div><div class="kv"><i>Título:</i> <b>${esc(h.titulo)}</b></div>`, '<button class="btn btn-white btn-sm" data-pl="historia">🖼 Mandar a Placas</button>'),
+    block('Carrusel · '+car.length+' slides', `<ol class="sl">${car.map(s=>`<li><b>${esc(s.titulo)}</b><br><span style="color:#cfcfcf">${esc(s.texto)}</span></li>`).join('')}</ol>`, '<button class="btn btn-white btn-sm" data-pl="carrusel">🖼 Mandar a Placas</button>'),
+    block('Reel', `<div class="kv"><i>Portada:</i> ${esc(re.portada_bajada)} · <b>${esc(re.portada_titulo)}</b></div><ol class="sl">${(re.guion||[]).map(g=>`<li>${esc(g)}</li>`).join('')}</ol>`, '<button class="btn btn-soft btn-sm" data-cp="reel">Copiar</button><button class="btn btn-white btn-sm" data-pl="reel">🖼 Placas</button>'),
+    block('Post de X', `<div class="txt"><p>${esc(r.x)}</p></div><div class="small">${String(r.x||'').length}/280</div>`, '<button class="btn btn-soft btn-sm" data-cp="x">Copiar</button>'),
+    `<a class="btn btn-green" href="${esc(cfg().cobrar)}" target="_blank" rel="noopener" style="text-decoration:none">💵 Registrar nota para cobrar</a>`
+  ].join('');
+  $('#redOut').innerHTML=html;
+  document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copy(copyText(b.dataset.cp)));
+  document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>toPlacas(b.dataset.pl));
+}
+function copyText(k){
+  const r=lastRed||{};
+  if(k==='nota'){ const n=r.nota||{}; return [n.titulo,n.bajada,plain(n.cuerpo)].filter(Boolean).join('\n\n'); }
+  if(k==='copy') return plain(r.copy);
+  if(k==='x') return r.x||'';
+  if(k==='reel'){ const re=r.reel||{}; return [re.portada_bajada,re.portada_titulo,'',...(re.guion||[])].join('\n'); }
+  return '';
+}
+/* Abre Placas con los textos en el link y además los copia */
+function toPlacas(k){
+  const r=lastRed||{}, p=new URLSearchParams({desde:'radar',formato:k}); let txt='';
+  if(k==='historia'){ const h=r.historia||{}; p.set('bajada',h.bajada||''); p.set('titulo',h.titulo||''); txt=(h.bajada||'')+'\n'+(h.titulo||''); }
+  if(k==='carrusel'){ const c=r.carrusel||[]; p.set('slides',JSON.stringify(c)); txt=c.map((s,i)=>(i+1)+'. '+s.titulo+'\n'+s.texto).join('\n\n'); }
+  if(k==='reel'){ const re=r.reel||{}; p.set('bajada',re.portada_bajada||''); p.set('titulo',re.portada_titulo||''); txt=(re.portada_bajada||'')+'\n'+(re.portada_titulo||''); }
+  copy(txt);
+  const base=cfg().placas;
+  window.open(base+(base.includes('?')?'&':'?')+p.toString(),'_blank','noopener');
+}
+
+/* ---------- Inicio ---------- */
+setLinks(); renderRank();
+if(!cfg().key) setTimeout(openSettings,400);
+</script>
+</body>
+</html>
