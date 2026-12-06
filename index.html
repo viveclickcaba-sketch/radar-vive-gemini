@@ -84,7 +84,7 @@ ol.sl{margin:4px 0 0;padding-left:20px}ol.sl li{margin-bottom:7px;font-weight:50
 .searchbox{margin:8px 0;border-radius:4px;overflow:hidden;background:#fff}
 .searchbox iframe{width:100%;border:0;height:64px;display:block}
 nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#000;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(env(safe-area-inset-bottom) + 8px)}
-nav.bottom button,nav.bottom a{background:none;border:0;color:#777;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;cursor:pointer;min-width:80px}
+nav.bottom button,nav.bottom a{background:none;border:0;color:#777;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;cursor:pointer;min-width:64px}
 nav.bottom .ti{font-size:21px}
 nav.bottom .on{color:var(--red)}
 dialog{background:#0d0d0d;color:var(--ink);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:6px;width:min(460px,92vw);padding:18px}
@@ -94,6 +94,21 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 .toast.on{opacity:1}
 .spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+
+body{background-color:#000;background-repeat:no-repeat;background-attachment:fixed;background-position:center bottom 60px;background-size:min(1100px,140vw) auto;transition:background-image .3s}
+body.city-caba{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Cg stroke='%23fff' stroke-opacity='.13' stroke-width='2.5' fill='none' stroke-linejoin='round'%3E%3Cpath d='M300 40 L312 70 L312 360 L288 360 L288 70 Z'/%3E%3Cpath d='M300 40 L300 20'/%3E%3Cpath d='M20 360 V300 H60 V260 H100 V360 M120 360 V320 H150 V280 H175 V360 M380 360 V290 H410 V250 H440 V360 M460 360 V310 H500 V270 H530 V360 M545 360 V330 H580 V360'/%3E%3Cpath d='M0 360 H600'/%3E%3C/g%3E%3C/svg%3E")}
+body.city-mdp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Cg stroke='%23fff' stroke-opacity='.13' stroke-width='2.5' fill='none' stroke-linejoin='round'%3E%3Cpath d='M440 90 H470 V105 H440 Z M447 105 L442 330 H468 L463 105 M455 90 V70 M430 82 L480 82'/%3E%3Cpath d='M0 330 Q40 315 80 330 T160 330 T240 330 T320 330 T400 330 T480 330 T560 330 T640 330'/%3E%3Cpath d='M0 355 Q40 340 80 355 T160 355 T240 355 T320 355 T400 355 T480 355 T560 355 T640 355'/%3E%3Cpath d='M60 300 Q90 280 120 300 Q140 290 160 300'/%3E%3C/g%3E%3C/svg%3E")}
+body.city-lp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Cg stroke='%23fff' stroke-opacity='.13' stroke-width='2.5' fill='none' stroke-linejoin='round'%3E%3Cpath d='M230 360 V170 L250 110 L270 170 V360 M330 360 V170 L350 110 L370 170 V360'/%3E%3Cpath d='M250 110 V80 M350 110 V80'/%3E%3Cpath d='M270 360 V210 Q300 180 330 210 V360'/%3E%3Cpath d='M285 260 Q300 245 315 260 V300 H285 Z'/%3E%3Cpath d='M0 360 H600'/%3E%3Cpath d='M0 400 L180 360 M600 400 L420 360'/%3E%3C/g%3E%3C/svg%3E")}
+@media(min-width:900px){body{background-position:center bottom} #ranking,#semana{grid-column:1} #redaccion{grid-column:2;grid-row:1 / span 2}}
+.card,.planb{background:rgba(17,17,17,.92)}
+.btn-gem{background:#1a73e8;color:#fff}
+.btn-gem .tag,.btn-soft .tag{font-size:.85em;opacity:.8}
+.ev{display:flex;gap:12px;border-left:3px solid #444}
+.ev.hot{border-left-color:var(--red)}
+.ev-d{text-align:center;min-width:48px}
+.ev-d b{display:block;font-weight:900;font-size:19px;line-height:1;color:var(--muted);text-transform:uppercase}
+.ev.hot .ev-d b{color:var(--red)}
+.ev-d small{font-size:11px;color:var(--muted);font-weight:700}
 </style>
 </head>
 <body>
@@ -119,19 +134,41 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
     </div>
     <div class="planb" id="planb" style="margin-top:0">
       <ol>
-        <li>Tocá <b>Pedir ranking a mi Gemini</b>: se copia el pedido y se abre tu Gemini.</li>
+        <li>Tocá <b>En mi Gemini · Pedir ranking</b>: se copia el pedido y se abre tu Gemini.</li>
         <li>Pegalo en el chat y copiá toda la respuesta.</li>
         <li>Pegala acá abajo y tocá <b>Cargar ranking</b>.</li>
       </ol>
-      <button class="btn btn-red" id="btnCopyPrompt"><i class="ti ti-message-circle"></i> Pedir ranking a mi Gemini</button>
+      <button class="btn btn-gem" id="btnCopyPrompt"><i class="ti ti-message-circle"></i> En mi Gemini · Pedir ranking</button>
       <textarea id="pasteB" placeholder="Pegá acá la respuesta de Gemini" style="margin-top:8px;min-height:90px"></textarea>
       <button class="btn btn-white" id="btnLoadB" style="margin-top:8px">Cargar ranking</button>
     </div>
-    <button class="btn btn-soft btn-sm" id="btnBuscar" style="margin-top:8px"><i class="ti ti-search"></i> Buscar directo (necesita cupo de búsqueda)</button>
+    <button class="btn btn-soft btn-sm" id="btnBuscar" style="margin-top:8px"><i class="ti ti-key"></i> Directo · Buscar con clave (necesita cupo)</button>
     <div class="meta" id="rankMeta"></div>
     <div id="rankErr"></div>
     <div id="rankList"></div>
     <div id="allSrc"></div>
+  </section>
+
+  <section id="semana">
+    <h2>Semana · Top 7</h2>
+    <div class="chips" style="margin:0 0 12px">
+      <button class="chip city on" data-city="caba">CABA</button>
+      <button class="chip city" data-city="mdp">Mar del Plata</button>
+      <button class="chip city" data-city="lp">La Plata</button>
+    </div>
+    <div class="planb" style="margin-top:0">
+      <ol>
+        <li>Tocá <b>En mi Gemini · Pedir top 7</b>: se copia el pedido y se abre tu Gemini.</li>
+        <li>Copiá toda la respuesta, pegala acá y tocá <b>Cargar semana</b>.</li>
+      </ol>
+      <button class="btn btn-gem" id="btnSemChat"><i class="ti ti-message-circle"></i> En mi Gemini · Pedir top 7</button>
+      <textarea id="pasteS" placeholder="Pegá acá la respuesta de Gemini" style="margin-top:8px;min-height:80px"></textarea>
+      <button class="btn btn-white" id="btnLoadS" style="margin-top:8px">Cargar semana</button>
+    </div>
+    <button class="btn btn-soft btn-sm" id="btnSemAPI" style="margin-top:8px"><i class="ti ti-key"></i> Directo · Buscar con clave (necesita cupo)</button>
+    <div class="meta" id="semMeta"></div>
+    <div id="semErr"></div>
+    <div id="semList"></div>
   </section>
 
   <section id="redaccion">
@@ -141,8 +178,8 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
     <label class="lbl" for="ctx">Datos extra (opcional)</label>
     <textarea id="ctx" placeholder="Datos, fechas, lugar, link de la fuente original…"></textarea>
     <label class="toggle"><input type="checkbox" id="useSearch"> Buscar datos en Google (solo si tu clave tiene cupo)</label>
-    <button class="btn btn-red" id="btnRedactar"><i class="ti ti-sparkles"></i> Redactar todo con Gemini</button>
-    <button class="btn btn-soft" id="btnRedChat" style="margin-top:8px"><i class="ti ti-message-circle"></i> Redactar con mi Gemini (chat)</button>
+    <button class="btn btn-gem" id="btnRedChat"><i class="ti ti-message-circle"></i> En mi Gemini · Redactar todo</button>
+    <button class="btn btn-soft" id="btnRedactar" style="margin-top:8px"><i class="ti ti-key"></i> Directo · Redactar con clave</button>
     <div class="planb" id="redChat" hidden>
       <ol>
         <li>Ya se copió el pedido y se abrió tu Gemini: pegalo en el chat.</li>
@@ -158,6 +195,7 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 
 <nav class="bottom">
   <button class="on" data-go="ranking"><i class="ti ti-flame"></i>Ranking</button>
+  <button data-go="semana"><i class="ti ti-calendar-event"></i>Semana</button>
   <button data-go="redaccion"><i class="ti ti-pencil"></i>Redacción</button>
   <a id="navPlacas" target="_blank" rel="noopener"><i class="ti ti-photo"></i>Placas</a>
 </nav>
@@ -206,7 +244,23 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','
 function rich(s){ return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'); }
 function paras(s){ return String(s||'').split(/\n{1,}/).filter(x=>x.trim()).map(p=>{ p=p.trim(); return /^#{1,4}\s/.test(p) ? '<h4>'+rich(p.replace(/^#+\s*/,''))+'</h4>' : '<p>'+rich(p)+'</p>'; }).join(''); }
 function wpHTML(s){ return String(s||'').split(/\n{1,}/).filter(x=>x.trim()).map(p=>{ p=p.trim(); const e=esc(p.replace(/^#+\s*/,'')).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>'); return /^#{1,4}\s/.test(p)?'<h2>'+e+'</h2>':'<p>'+e+'</p>'; }).join('\n'); }
-function wpURL(n){ const q=new URLSearchParams({post_title:n.titulo||'',excerpt:n.bajada||'',content:wpHTML(n.cuerpo)}); return DEF.wp+'?'+q.toString(); }
+function wpURL(n){ const q=new URLSearchParams({post_title:n.titulo||'',excerpt:n.bajada||''}); return DEF.wp+'?'+q.toString(); }
+/* Copia el cuerpo con formato (negritas, párrafos, subtítulos) para pegar en WordPress */
+async function copyRich(html, plainTxt){
+  try{
+    if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
+      await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plainTxt],{type:'text/plain'})})]);
+      return true;
+    }
+  }catch(e){}
+  try{
+    const d=document.createElement('div'); d.contentEditable='true'; d.innerHTML=html;
+    d.style.cssText='position:fixed;left:-9999px;top:0'; document.body.appendChild(d);
+    const r=document.createRange(); r.selectNodeContents(d); const s=getSelection(); s.removeAllRanges(); s.addRange(r);
+    const ok=document.execCommand('copy'); s.removeAllRanges(); d.remove(); if(ok) return true;
+  }catch(e){}
+  return false;
+}
 function plain(s){ return String(s||'').replace(/\*\*(.+?)\*\*/g,'$1'); }
 function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('on'),1800); }
 async function copy(t){
@@ -241,6 +295,7 @@ async function gemini(prompt, search){
   const c=cfg();
   if(!c.key){ openSettings(); throw new Error('Primero pegá tu clave de Gemini en Ajustes.'); }
   const body={ contents:[{role:'user',parts:[{text:prompt}]}], generationConfig:{temperature:0.5} };
+  if(!search) body.generationConfig.responseMimeType='application/json';
   if(search) body.tools=[{google_search:{}}];
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(c.model)+':generateContent',{
     method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':c.key}, body:JSON.stringify(body)
@@ -263,7 +318,23 @@ function parseJSON(text){
   if(fa!==-1 && (fo===-1 || fa<fo)){ start=fa; endCh=']'; } else { start=fo; endCh='}'; }
   const end=t.lastIndexOf(endCh);
   if(start===-1||end===-1) throw new Error('No pude leer la respuesta de Gemini. Probá de nuevo.');
-  return JSON.parse(t.slice(start,end+1));
+  const raw=t.slice(start,end+1);
+  try{ return JSON.parse(raw); }catch(e){}
+  /* Arreglos de errores típicos de Gemini */
+  let s=raw.replace(/,\s*([}\]])/g,'$1');
+  let out='',inStr=false,escp=false;
+  for(const ch of s){
+    if(inStr){
+      if(escp){ out+=ch; escp=false; continue; }
+      if(ch==='\\'){ out+=ch; escp=true; continue; }
+      if(ch==='"'){ inStr=false; out+=ch; continue; }
+      if(ch==='\n'){ out+='\\n'; continue; }
+      if(ch==='\r'){ continue; }
+      if(ch==='\t'){ out+=' '; continue; }
+      out+=ch;
+    } else { if(ch==='"') inStr=true; out+=ch; }
+  }
+  return JSON.parse(out);
 }
 /* Une cada tema con las fuentes reales de la búsqueda de Google */
 function mapSources(text, meta, items){
@@ -316,7 +387,7 @@ function renderRank(){
   $('#rankErr').innerHTML='';
   if(!d||!d.items||!d.items.length){
     $('#rankMeta').textContent='';
-    $('#rankList').innerHTML='<div class="empty">Todavía no hay ranking de '+(tab==='noticias'?'noticias de '+CITIES[city].corto:'tendencias de Argentina')+'.<br>Tocá <b>Pedir ranking a mi Gemini</b>.</div>';
+    $('#rankList').innerHTML='<div class="empty">Todavía no hay ranking de '+(tab==='noticias'?'noticias de '+CITIES[city].corto:'tendencias de Argentina')+'.<br>Tocá <b>En mi Gemini · Pedir ranking</b>.</div>';
     $('#allSrc').innerHTML=''; return;
   }
   const mins=Math.round((Date.now()-d.at)/60000);
@@ -342,9 +413,12 @@ document.querySelectorAll('.chip[data-tab]').forEach(c=>c.onclick=()=>{
   tab=c.dataset.tab; document.querySelectorAll('.chip[data-tab]').forEach(x=>x.classList.toggle('on',x===c)); renderRank();
 });
 document.querySelectorAll('.chip.city').forEach(c=>c.onclick=()=>{
-  city=c.dataset.city; LS.set('rv_city',city); setRedCity(city);
-  document.querySelectorAll('.chip.city').forEach(x=>x.classList.toggle('on',x===c)); renderRank();
+  city=c.dataset.city; LS.set('rv_city',city); setRedCity(city); setCityUI(); renderRank(); renderSem();
 });
+function setCityUI(){
+  document.querySelectorAll('.chip.city').forEach(x=>x.classList.toggle('on',x.dataset.city===city));
+  document.body.classList.remove('city-caba','city-mdp','city-lp'); document.body.classList.add('city-'+city);
+}
 function setRedCity(c){ redCity=c; $('#redCity').textContent=CITIES[c].medio; }
 
 $('#btnBuscar').onclick=async()=>{
@@ -358,7 +432,7 @@ $('#btnBuscar').onclick=async()=>{
     saveRank(rankKey(),{items,all,via:'api',searchHtml:((meta||{}).searchEntryPoint||{}).renderedContent||''});
     renderRank();
   }catch(e){ $('#rankErr').innerHTML='<div class="err">'+esc(e.message)+'</div>'; }
-  b.disabled=false; b.innerHTML='<i class="ti ti-search"></i> Buscar directo (necesita cupo de búsqueda)';
+  b.disabled=false; b.innerHTML='<i class="ti ti-key"></i> Directo · Buscar con clave (necesita cupo)';
 };
 
 $('#btnCopyPrompt').onclick=async()=>{ await copy(PROMPTS[tab]()+PLANB_EXTRA); window.open('https://gemini.google.com/app','_blank','noopener'); };
@@ -370,6 +444,48 @@ $('#btnLoadB').onclick=()=>{
     items.sort((a,b)=>(b.puntaje||0)-(a.puntaje||0));
     saveRank(rankKey(),{items,all:[],via:'chat'}); $('#pasteB').value=''; renderRank(); toast('Ranking cargado');
   }catch(e){ $('#rankErr').innerHTML='<div class="err">No pude leer la respuesta. Asegurate de copiar todo lo que respondió Gemini.</div>'; }
+};
+
+/* ---------- Semana ---------- */
+function promptSem(){
+  const C=CITIES[city];
+  return `Sos editor de ${C.medio}, un medio digital de ${C.nombre}. Hoy es ${hoy()} (hora de Argentina).
+Buscá en Google los 7 eventos más importantes de los próximos 7 días para el público de ${C.corto}: partidos de fútbol y otros deportes, política (sesiones, votaciones, actos, elecciones, anuncios), economía (datos oficiales, paros, aumentos), recitales, festivales y eventos masivos, y fechas clave. Priorizá lo que pasa en ${C.zona} y sumá lo nacional o internacional grande que le importe a la gente de ${C.corto} (por ejemplo, la Selección o una votación clave).
+Solo eventos confirmados, con fecha y hora verificadas. No inventes nada.
+Respondé SOLO con un JSON (sin texto antes ni después), un array de 7 objetos ordenados por fecha:
+[{"dia":"MIÉ","fecha":"10/12","hora":"21 h","titulo":"título conciso y clickeable","categoria":"Fútbol|Deportes|Política|Economía|Espectáculos|Cultura|Sociedad","lugar":"","por_que":"por qué importa, en una frase","importancia":90,"fuentes":[{"medio":"nombre del sitio","url":"link directo"}]}]
+No nombres medios de comunicación en los textos.`;
+}
+function renderSem(){
+  let d=null; try{ d=JSON.parse(LS.get('rv_sem_'+city,'')||'null'); }catch(e){}
+  $('#semErr').innerHTML='';
+  if(!d||!d.items||!d.items.length){ $('#semMeta').textContent=''; $('#semList').innerHTML='<div class="empty">Todavía no hay eventos de '+CITIES[city].corto+'.<br>Tocá <b>En mi Gemini · Pedir top 7</b>.</div>'; return; }
+  const hs=Math.round((Date.now()-d.at)/3600000);
+  $('#semMeta').textContent='Actualizado '+(hs<1?'hace menos de 1 h':'hace '+hs+' h')+' · '+d.items.length+' eventos';
+  $('#semList').innerHTML=d.items.slice(0,7).map((e,i)=>{
+    const hot=(Number(e.importancia)||0)>=85;
+    const src=(e.fuentes||[]).slice(0,3).map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.medio||host(f.url))}</a>`).join('');
+    return `<div class="card ev ${hot?'hot':''}"><div class="ev-d"><b>${esc(e.dia||'')}</b><small>${esc(e.fecha||'')}<br>${esc(e.hora||'')}</small></div><div style="flex:1;min-width:0">
+      <span class="sec">${esc(e.categoria||'')}</span><h3 style="margin:4px 0;font-size:14.5px;font-weight:800;text-transform:uppercase;line-height:1.25">${esc(e.titulo)}</h3>
+      <div class="why">${e.lugar?'<b style="color:#fff">'+esc(e.lugar)+'</b> · ':''}${esc(e.por_que||'')}</div>
+      ${src?'<div class="srcs">'+src+'</div>':''}
+      <button class="btn btn-white btn-sm" data-sem="${i}"><i class="ti ti-pencil"></i> Redactar</button></div></div>`;
+  }).join('');
+  document.querySelectorAll('[data-sem]').forEach(b=>b.onclick=()=>{ const e=d.items[+b.dataset.sem];
+    toRedaccion({titulo:e.titulo,resumen:[e.dia,e.fecha,e.hora,e.lugar].filter(Boolean).join(' · ')+'. '+(e.por_que||''),fuentes:e.fuentes||[]}, city); });
+}
+function saveSem(items){ items.sort((a,b)=>String(a.fecha||'').split('/').reverse().join('').localeCompare(String(b.fecha||'').split('/').reverse().join(''))); LS.set('rv_sem_'+city, JSON.stringify({at:Date.now(),items})); renderSem(); }
+$('#btnSemChat').onclick=async()=>{ await copy(promptSem()); window.open('https://gemini.google.com/app','_blank','noopener'); };
+$('#btnLoadS').onclick=()=>{
+  $('#semErr').innerHTML='';
+  try{ let it=parseJSON($('#pasteS').value); if(!Array.isArray(it)) it=it.items||it.eventos||[]; if(!it.length) throw 0; saveSem(it); $('#pasteS').value=''; toast('Semana cargada'); }
+  catch(e){ $('#semErr').innerHTML='<div class="err">No pude leer la respuesta. Asegurate de copiar todo lo que respondió Gemini.</div>'; }
+};
+$('#btnSemAPI').onclick=async()=>{
+  const b=$('#btnSemAPI'), lbl=b.innerHTML; b.disabled=true; b.innerHTML='<span class="spin"></span> Buscando…'; $('#semErr').innerHTML='';
+  try{ const {text}=await gemini(promptSem(), true); let it=parseJSON(text); if(!Array.isArray(it)) it=it.items||it.eventos||[]; saveSem(it); }
+  catch(e){ $('#semErr').innerHTML='<div class="err">'+esc(e.message)+'</div>'; }
+  b.disabled=false; b.innerHTML=lbl;
 };
 
 /* ---------- Redacción ---------- */
@@ -439,7 +555,7 @@ $('#btnRedactar').onclick=async()=>{
     }
     lastRed=parseJSON(res.text); renderRed(lastRed);
   }catch(e){ $('#redErr').innerHTML='<div class="err">'+esc(e.message)+'</div>'; }
-  b.disabled=false; b.innerHTML='<i class="ti ti-sparkles"></i> Redactar todo con Gemini';
+  b.disabled=false; b.innerHTML='<i class="ti ti-key"></i> Directo · Redactar con clave';
 };
 $('#btnRedChat').onclick=async()=>{
   const t=$('#titulo').value.trim(); $('#redErr').innerHTML='';
@@ -462,23 +578,27 @@ function renderRed(r){
         <button class="btn btn-soft btn-sm" id="btnMas"><i class="ti ti-file-plus"></i> Nota más completa</button>
       </div>
       <div class="planb" id="masBox" hidden style="background:#0a0a0a">
-        <ol><li>Tocá <b>Ampliar con mi Gemini</b>: se copia el pedido y se abre tu Gemini, que busca la info en Google.</li><li>Copiá toda la respuesta, pegala acá y tocá <b>Cargar nota</b>.</li></ol>
-        <button class="btn btn-red" id="btnMasChat"><i class="ti ti-message-circle"></i> Ampliar con mi Gemini</button>
+        <ol><li>Tocá <b>En mi Gemini · Ampliar nota</b>: se copia el pedido y se abre tu Gemini, que busca la info en Google.</li><li>Copiá toda la respuesta, pegala acá y tocá <b>Cargar nota</b>.</li></ol>
+        <button class="btn btn-gem" id="btnMasChat"><i class="ti ti-message-circle"></i> En mi Gemini · Ampliar nota</button>
         <textarea id="pasteN" placeholder="Pegá acá la respuesta de Gemini" style="margin-top:8px;min-height:80px"></textarea>
         <button class="btn btn-white" id="btnLoadN" style="margin-top:8px">Cargar nota</button>
-        <button class="btn btn-soft btn-sm" id="btnMasAPI" style="margin-top:8px"><i class="ti ti-search"></i> Ampliar directo (necesita cupo de búsqueda)</button>
+        <button class="btn btn-soft btn-sm" id="btnMasAPI" style="margin-top:8px"><i class="ti ti-key"></i> Directo · Ampliar con clave (necesita cupo)</button>
       </div>`, '<button class="btn btn-soft btn-sm" data-cp="nota">Copiar</button>'),
     block('Copy', `<div class="txt">${paras(r.copy)}</div>`, '<button class="btn btn-soft btn-sm" data-cp="copy">Copiar</button>'),
-    block('Historia', `<div class="kv"><i>Bajada:</i> ${esc(h.bajada)}</div><div class="kv"><i>Título:</i> <b>${esc(h.titulo)}</b></div>`, '<button class="btn btn-white btn-sm" data-pl="historia"><i class="ti ti-photo"></i> Mandar a Placas</button>'),
-    block('Carrusel · '+car.length+' slides', `<ol class="sl">${car.map(s=>`<li>${s.bajada?`<span class="sec">${esc(s.bajada)}</span><br>`:''}<b>${esc(s.titulo)}</b>${s.texto?`<br><span style="color:#cfcfcf;white-space:pre-line">${esc(s.texto)}</span>`:''}</li>`).join('')}</ol>`, '<button class="btn btn-white btn-sm" data-pl="carrusel"><i class="ti ti-photo"></i> Mandar a Placas</button>'),
-    block('Reel', `<div class="kv"><i>Portada:</i> ${esc(re.portada_bajada)} · <b>${esc(re.portada_titulo)}</b></div><ol class="sl">${(re.guion||[]).map(g=>`<li>${esc(g)}</li>`).join('')}</ol>`, '<button class="btn btn-soft btn-sm" data-cp="reel">Copiar</button><button class="btn btn-white btn-sm" data-pl="reel"><i class="ti ti-photo"></i> Placas</button>'),
+    block('Historia', `<div class="kv"><i>Bajada:</i> ${esc(h.bajada)}</div><div class="kv"><i>Título:</i> <b>${esc(h.titulo)}</b></div>`, '<button class="btn btn-red btn-sm" data-pl="historia"><i class="ti ti-photo"></i> Mandar a Placas</button>'),
+    block('Carrusel · '+car.length+' slides', `<ol class="sl">${car.map(s=>`<li>${s.bajada?`<span class="sec">${esc(s.bajada)}</span><br>`:''}<b>${esc(s.titulo)}</b>${s.texto?`<br><span style="color:#cfcfcf;white-space:pre-line">${esc(s.texto)}</span>`:''}</li>`).join('')}</ol>`, '<button class="btn btn-red btn-sm" data-pl="carrusel"><i class="ti ti-photo"></i> Mandar a Placas</button>'),
+    block('Reel', `<div class="kv"><i>Portada:</i> ${esc(re.portada_bajada)} · <b>${esc(re.portada_titulo)}</b></div><ol class="sl">${(re.guion||[]).map(g=>`<li>${esc(g)}</li>`).join('')}</ol>`, '<button class="btn btn-soft btn-sm" data-cp="reel">Copiar</button><button class="btn btn-red btn-sm" data-pl="reel"><i class="ti ti-photo"></i> Placas</button>'),
     block('Post de X', `<div class="txt"><p>${esc(r.x)}</p></div><div class="small">${String(r.x||'').length}/280</div>`, '<button class="btn btn-soft btn-sm" data-cp="x">Copiar</button>'),
     `<a class="btn btn-green" href="${esc(cfg().cobrar)}" target="_blank" rel="noopener" style="text-decoration:none"><i class="ti ti-cash"></i> Registrar nota para cobrar</a>`
   ].join('');
   $('#redOut').innerHTML=html;
   document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copy(copyText(b.dataset.cp)));
   document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>toPlacas(b.dataset.pl));
-  $('#btnWP').addEventListener('click',()=>copy(copyText('nota')));
+  $('#btnWP').addEventListener('click',async()=>{
+    const n=(lastRed||{}).nota||{};
+    const ok=await copyRich(wpHTML(n.cuerpo), plain(n.cuerpo).replace(/^#+\s*/gm,''));
+    toast(ok?'Cuerpo copiado: pegalo en WordPress con Ctrl + V':'No se pudo copiar: usá el botón Copiar');
+  });
   $('#btnMas').onclick=()=>{ const b=$('#masBox'); b.hidden=!b.hidden; };
   $('#btnMasChat').onclick=async()=>{ await copy(promptNota()); window.open('https://gemini.google.com/app','_blank','noopener'); };
   $('#btnLoadN').onclick=()=>{
@@ -488,7 +608,7 @@ function renderRed(r){
   $('#btnMasAPI').onclick=async()=>{
     const b=$('#btnMasAPI'); b.disabled=true; b.innerHTML='<span class="spin"></span> Investigando…';
     try{ const {text}=await gemini(promptNota(), true); const j=parseJSON(text); setNota(j.nota||j); toast('Nota ampliada'); }
-    catch(e){ $('#redErr').innerHTML='<div class="err">'+esc(e.message)+'</div>'; b.disabled=false; b.innerHTML='<i class="ti ti-search"></i> Ampliar directo (necesita cupo de búsqueda)'; }
+    catch(e){ $('#redErr').innerHTML='<div class="err">'+esc(e.message)+'</div>'; b.disabled=false; b.innerHTML='<i class="ti ti-key"></i> Directo · Ampliar con clave (necesita cupo)'; }
   };
 }
 function setNota(n){
@@ -538,9 +658,8 @@ function toPlacas(k){
 
 /* ---------- Inicio ---------- */
 setLinks();
-document.querySelectorAll('.chip.city').forEach(x=>x.classList.toggle('on',x.dataset.city===city));
-setRedCity(city); renderRank();
-if(!cfg().key) setTimeout(openSettings,400);
+setCityUI(); setRedCity(city); renderRank(); renderSem();
+
 </script>
 </body>
 </html>
