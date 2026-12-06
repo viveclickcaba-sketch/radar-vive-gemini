@@ -74,6 +74,9 @@ input:focus,textarea:focus{outline:none;border-color:#fff}
 .nota-b{color:#cfcfcf;font-weight:700;margin:0 0 10px}
 .txt p{margin:0 0 10px;font-weight:500}
 .txt b{color:#fff;font-weight:800}
+.txt h4{margin:16px 0 6px;font-size:15px;font-weight:900;text-transform:uppercase}
+.nota-acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.nota-acc .btn{flex:1 1 140px}
 .kv{margin:3px 0;font-weight:500}.kv i{color:var(--muted);font-style:normal;font-weight:700}
 ol.sl{margin:4px 0 0;padding-left:20px}ol.sl li{margin-bottom:7px;font-weight:500}
 .planb{background:var(--card);border-radius:4px;padding:12px;margin-top:8px}
@@ -189,7 +192,8 @@ const LS = {
 const DEF = {
   model: 'gemini-3.5-flash-lite',
   placas: 'https://viveclickcaba-sketch.github.io/Placas-vive/',
-  cobrar: 'https://producciones-ba-zebra.netlify.app/'
+  cobrar: 'https://producciones-ba-zebra.netlify.app/',
+  wp: 'https://vive.click/wp-admin/post-new.php'
 };
 const cfg = () => ({
   key: LS.get('rv_key',''),
@@ -200,7 +204,9 @@ const cfg = () => ({
 
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function rich(s){ return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'); }
-function paras(s){ return String(s||'').split(/\n{1,}/).filter(x=>x.trim()).map(p=>'<p>'+rich(p.trim())+'</p>').join(''); }
+function paras(s){ return String(s||'').split(/\n{1,}/).filter(x=>x.trim()).map(p=>{ p=p.trim(); return /^#{1,4}\s/.test(p) ? '<h4>'+rich(p.replace(/^#+\s*/,''))+'</h4>' : '<p>'+rich(p)+'</p>'; }).join(''); }
+function wpHTML(s){ return String(s||'').split(/\n{1,}/).filter(x=>x.trim()).map(p=>{ p=p.trim(); const e=esc(p.replace(/^#+\s*/,'')).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>'); return /^#{1,4}\s/.test(p)?'<h2>'+e+'</h2>':'<p>'+e+'</p>'; }).join('\n'); }
+function wpURL(n){ const q=new URLSearchParams({post_title:n.titulo||'',excerpt:n.bajada||'',content:wpHTML(n.cuerpo)}); return DEF.wp+'?'+q.toString(); }
 function plain(s){ return String(s||'').replace(/\*\*(.+?)\*\*/g,'$1'); }
 function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('on'),1800); }
 async function copy(t){
@@ -450,7 +456,18 @@ function block(title, inner, actions){ return `<div class="card"><div class="out
 function renderRed(r){
   const n=r.nota||{}, h=r.historia||{}, re=r.reel||{}, car=r.carrusel||[];
   const html=[
-    block('Nota', `<div class="nota-t">${esc(n.titulo)}</div><div class="nota-b">${esc(n.bajada)}</div><div class="txt">${paras(n.cuerpo)}</div>`, '<button class="btn btn-soft btn-sm" data-cp="nota">Copiar</button>'),
+    block('Nota', `<div class="nota-t">${esc(n.titulo)}</div><div class="nota-b">${esc(n.bajada)}</div><div class="txt">${paras(n.cuerpo)}</div>
+      <div class="nota-acc">
+        <a class="btn btn-red btn-sm" id="btnWP" href="${esc(wpURL(n))}" target="_blank" rel="noopener" style="text-decoration:none"><i class="ti ti-world-upload"></i> Subir a la web</a>
+        <button class="btn btn-soft btn-sm" id="btnMas"><i class="ti ti-file-plus"></i> Nota más completa</button>
+      </div>
+      <div class="planb" id="masBox" hidden style="background:#0a0a0a">
+        <ol><li>Tocá <b>Ampliar con mi Gemini</b>: se copia el pedido y se abre tu Gemini, que busca la info en Google.</li><li>Copiá toda la respuesta, pegala acá y tocá <b>Cargar nota</b>.</li></ol>
+        <button class="btn btn-red" id="btnMasChat"><i class="ti ti-message-circle"></i> Ampliar con mi Gemini</button>
+        <textarea id="pasteN" placeholder="Pegá acá la respuesta de Gemini" style="margin-top:8px;min-height:80px"></textarea>
+        <button class="btn btn-white" id="btnLoadN" style="margin-top:8px">Cargar nota</button>
+        <button class="btn btn-soft btn-sm" id="btnMasAPI" style="margin-top:8px"><i class="ti ti-search"></i> Ampliar directo (necesita cupo de búsqueda)</button>
+      </div>`, '<button class="btn btn-soft btn-sm" data-cp="nota">Copiar</button>'),
     block('Copy', `<div class="txt">${paras(r.copy)}</div>`, '<button class="btn btn-soft btn-sm" data-cp="copy">Copiar</button>'),
     block('Historia', `<div class="kv"><i>Bajada:</i> ${esc(h.bajada)}</div><div class="kv"><i>Título:</i> <b>${esc(h.titulo)}</b></div>`, '<button class="btn btn-white btn-sm" data-pl="historia"><i class="ti ti-photo"></i> Mandar a Placas</button>'),
     block('Carrusel · '+car.length+' slides', `<ol class="sl">${car.map(s=>`<li>${s.bajada?`<span class="sec">${esc(s.bajada)}</span><br>`:''}<b>${esc(s.titulo)}</b>${s.texto?`<br><span style="color:#cfcfcf;white-space:pre-line">${esc(s.texto)}</span>`:''}</li>`).join('')}</ol>`, '<button class="btn btn-white btn-sm" data-pl="carrusel"><i class="ti ti-photo"></i> Mandar a Placas</button>'),
@@ -461,6 +478,44 @@ function renderRed(r){
   $('#redOut').innerHTML=html;
   document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copy(copyText(b.dataset.cp)));
   document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>toPlacas(b.dataset.pl));
+  $('#btnWP').addEventListener('click',()=>copy(copyText('nota')));
+  $('#btnMas').onclick=()=>{ const b=$('#masBox'); b.hidden=!b.hidden; };
+  $('#btnMasChat').onclick=async()=>{ await copy(promptNota()); window.open('https://gemini.google.com/app','_blank','noopener'); };
+  $('#btnLoadN').onclick=()=>{
+    try{ const j=parseJSON($('#pasteN').value); setNota(j.nota||j); toast('Nota ampliada'); }
+    catch(e){ toast('No pude leer la respuesta'); }
+  };
+  $('#btnMasAPI').onclick=async()=>{
+    const b=$('#btnMasAPI'); b.disabled=true; b.innerHTML='<span class="spin"></span> Investigando…';
+    try{ const {text}=await gemini(promptNota(), true); const j=parseJSON(text); setNota(j.nota||j); toast('Nota ampliada'); }
+    catch(e){ $('#redErr').innerHTML='<div class="err">'+esc(e.message)+'</div>'; b.disabled=false; b.innerHTML='<i class="ti ti-search"></i> Ampliar directo (necesita cupo de búsqueda)'; }
+  };
+}
+function setNota(n){
+  if(!n||!n.cuerpo) throw new Error('sin cuerpo');
+  lastRed.nota={titulo:n.titulo||(lastRed.nota||{}).titulo,bajada:n.bajada||(lastRed.nota||{}).bajada,cuerpo:n.cuerpo};
+  renderRed(lastRed);
+}
+function promptNota(){
+  const C=CITIES[redCity], n=(lastRed||{}).nota||{};
+  return `Sos periodista de ${C.medio}, medio digital de ${C.nombre}. Hoy es ${hoy()}.
+Necesito una NOTA COMPLETA para publicar en la web sobre este tema:
+Título actual: "${n.titulo||$('#titulo').value}"
+Borrador que ya tengo:
+${plain(n.cuerpo||'')}
+${$('#ctx').value.trim()?'Datos extra:\n'+$('#ctx').value.trim()+'\n':''}
+ANTES DE ESCRIBIR, buscá en Google información actualizada y verificada: datos oficiales, cifras, fechas, lugares, declaraciones de los protagonistas, antecedentes y qué pasa ahora.
+Cómo escribir:
+- Español rioplatense natural, claro y neutral. Frases cortas. Cero relleno y cero frases hechas.
+- Pirámide invertida: lo más importante arriba.
+- 8 a 12 párrafos cortos, con 2 o 3 subtítulos. Cada subtítulo va solo en su línea y empieza con "## ".
+- Marcá con **doble asterisco** lo más importante de cada párrafo (2 a 5 palabras).
+- Atribuí solo a fuentes originales (organismos, protagonistas, comunicados oficiales). NUNCA nombres otros medios de comunicación ni digas "según medios".
+- No inventes nada: si un dato no está confirmado, no lo pongas.
+- Si es útil, sumá un párrafo de servicio (horarios, recomendaciones, cómo hacer un trámite, etc.).
+- Título concreto con el dato central, máximo 90 caracteres. Bajada de una o dos oraciones que complete la información.
+Respondé SOLO con un JSON (sin texto antes ni después):
+{"nota":{"titulo":"","bajada":"","cuerpo":"párrafos y subtítulos separados por salto de línea"}}`;
 }
 function copyText(k){
   const r=lastRed||{};
