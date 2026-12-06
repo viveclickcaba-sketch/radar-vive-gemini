@@ -111,6 +111,11 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
       <textarea id="pasteB" placeholder="Pegá acá la respuesta de Gemini" style="margin-top:8px;min-height:110px"></textarea>
       <button class="btn btn-red" id="btnLoadB" style="margin-top:8px">Cargar ranking</button>
     </div>
+    <div class="chips" id="cityChips">
+      <button class="chip city on" data-city="caba">CABA</button>
+      <button class="chip city" data-city="mdp">Mar del Plata</button>
+      <button class="chip city" data-city="lp">La Plata</button>
+    </div>
     <div class="chips">
       <button class="chip on" data-tab="noticias">Noticias</button>
       <button class="chip" data-tab="tendencias">Tendencias y TT</button>
@@ -122,7 +127,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   </section>
 
   <section id="redaccion">
-    <h2>Redacción</h2>
+    <h2>Redacción <span class="sec" id="redCity" style="vertical-align:middle"></span></h2>
     <label class="lbl" for="titulo">Título (del ranking o escribí uno)</label>
     <input type="text" id="titulo" placeholder="Escribí un tema o elegí uno del ranking">
     <label class="lbl" for="ctx">Datos extra (opcional)</label>
@@ -147,8 +152,8 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   <input type="password" id="sKey" placeholder="AIza…" autocomplete="off">
   <p class="small">Sacala gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. No actives facturación.</p>
   <label class="lbl" for="sModel">Modelo de Gemini</label>
-  <input type="text" id="sModel" placeholder="gemini-2.5-flash">
-  <p class="small">Si aparece un error de cupo o "no disponible", probá con <b>gemini-2.5-flash-lite</b>.</p>
+  <input type="text" id="sModel" placeholder="gemini-3.5-flash-lite">
+  <p class="small">Si aparece un error de cupo o "no disponible", probá con otro modelo, por ejemplo <b>gemini-3.5-flash</b>.</p>
   <label class="lbl" for="sPlacas">Link de Placas VIVE</label>
   <input type="url" id="sPlacas">
   <label class="lbl" for="sCobrar">Link para registrar notas</label>
@@ -168,7 +173,7 @@ const LS = {
   set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
 };
 const DEF = {
-  model: 'gemini-2.5-flash',
+  model: 'gemini-3.5-flash-lite',
   placas: 'https://viveclickcaba-sketch.github.io/Placas-vive/',
   cobrar: 'https://producciones-ba-zebra.netlify.app/'
 };
@@ -222,10 +227,8 @@ async function gemini(prompt, search){
   });
   if(!r.ok){
     let m=''; try{ m=(await r.json()).error.message||''; }catch(e){}
-    if(r.status===429) throw new Error('Se terminó el cupo gratis por ahora. Usá el plan B o probá más tarde (o cambiá el modelo en Ajustes).');
-    if(r.status===400 && /api key/i.test(m)) throw new Error('La clave de Gemini no es válida. Revisala en Ajustes.');
-    if(r.status===403) throw new Error('La clave no tiene permiso. Revisala en Ajustes.');
-    throw new Error('Gemini respondió con un error ('+r.status+'). '+m);
+    const pre = r.status===429 ? 'Se terminó el cupo gratis por ahora. Usá el plan B o probá más tarde. ' : '';
+    throw new Error(pre+'Error de Gemini ('+r.status+', modelo '+c.model+'): '+(m||'sin detalle'));
   }
   const j=await r.json();
   const cand=(j.candidates||[])[0]||{};
@@ -260,16 +263,24 @@ function mapSources(text, meta, items){
 
 /* ---------- Ranking ---------- */
 let tab='noticias';
+const CITIES={
+  caba:{nombre:'Ciudad de Buenos Aires',medio:'VIVE CABA',corto:'CABA',zona:'la Ciudad de Buenos Aires (CABA)'},
+  mdp:{nombre:'Mar del Plata',medio:'VIVE Mar del Plata',corto:'Mar del Plata',zona:'Mar del Plata y el Partido de General Pueyrredon'},
+  lp:{nombre:'La Plata',medio:'VIVE La Plata',corto:'La Plata',zona:'La Plata, Berisso y Ensenada'}
+};
+let city=LS.get('rv_city','caba'); if(!CITIES[city]) city='caba';
+let redCity=city;
+const rankKey=()=> tab==='noticias' ? 'noticias_'+city : 'tendencias';
 const PROMPTS={
-  noticias:()=>`Sos editor de VIVE CABA, un medio digital de la Ciudad de Buenos Aires. Hoy es ${hoy()} (hora de Argentina).
-Buscá en Google las noticias más importantes y con más repercusión de las últimas 12 horas en Argentina, con prioridad para la Ciudad de Buenos Aires, y armá un ranking de 10 temas.
-Puntaje de 0 a 100 según: cantidad de fuentes que lo cubren, qué tan reciente es, si es tendencia en búsquedas o redes, e interés para el público de CABA.
+  noticias:()=>{ const C=CITIES[city]; return `Sos editor de ${C.medio}, un medio digital de ${C.nombre}. Hoy es ${hoy()} (hora de Argentina).
+Buscá en Google las noticias más importantes y con más repercusión de las últimas 12 horas de ${C.zona}. Sumá también temas nacionales solo si impactan fuerte en la vida de la gente de ${C.corto}. Armá un ranking de 10 temas.
+Puntaje de 0 a 100 según: cantidad de fuentes que lo cubren, qué tan reciente es, si es tendencia en búsquedas o redes, e interés para el público de ${C.corto}. Priorizá lo local.
 Respondé SOLO con un JSON (sin texto antes ni después), un array de objetos con esta forma:
 [{"titulo":"título conciso, claro y clickeable, sin vueltas","resumen":"2 frases con los datos clave","seccion":"CABA|Política|Economía|Sociedad|Cultura|Espectáculos|Deportes|Internacional","puntaje":90,"por_que":"por qué pega, en una frase"}]
-Ordenalo de mayor a menor puntaje. No nombres medios de comunicación en los textos.`,
-  tendencias:()=>`Sos editor de VIVE CABA, un medio digital de la Ciudad de Buenos Aires. Hoy es ${hoy()} (hora de Argentina).
+Ordenalo de mayor a menor puntaje. No nombres medios de comunicación en los textos.`; },
+  tendencias:()=>`Sos editor de VIVE, un medio digital argentino. Hoy es ${hoy()} (hora de Argentina).
 Buscá en Google cuáles son AHORA las tendencias de búsqueda de Google en Argentina y los trending topics de X (Twitter) en Argentina, y explicá qué pasó en cada una. Armá un ranking de 10.
-Puntaje de 0 a 100 según volumen de conversación, qué tan reciente es e interés para el público de CABA.
+Puntaje de 0 a 100 según volumen de conversación, qué tan reciente es e interés para el público argentino.
 Respondé SOLO con un JSON (sin texto antes ni después), un array de objetos con esta forma:
 [{"titulo":"título conciso y clickeable que explique la tendencia","tendencia":"el término o #hashtag tal cual","origen":"Google|X","resumen":"2 frases sobre por qué es tendencia","seccion":"CABA|Política|Economía|Sociedad|Cultura|Espectáculos|Deportes|Internacional","puntaje":90,"por_que":"por qué sirve para publicar, en una frase"}]
 Ordenalo de mayor a menor puntaje. No nombres medios de comunicación en los textos.`
@@ -280,11 +291,12 @@ function saveRank(t, data){ LS.set('rv_rank_'+t, JSON.stringify({at:Date.now(), 
 function loadRank(t){ try{ return JSON.parse(LS.get('rv_rank_'+t,'')||'null'); }catch(e){ return null; } }
 
 function renderRank(){
-  const d=loadRank(tab);
+  const d=loadRank(rankKey());
+  $('#cityChips').style.display = tab==='noticias' ? 'flex' : 'none';
   $('#rankErr').innerHTML='';
   if(!d||!d.items||!d.items.length){
     $('#rankMeta').textContent='';
-    $('#rankList').innerHTML='<div class="empty">Todavía no hay ranking de '+(tab==='noticias'?'noticias':'tendencias')+'.<br>Tocá <b>Buscar con Gemini</b>.</div>';
+    $('#rankList').innerHTML='<div class="empty">Todavía no hay ranking de '+(tab==='noticias'?'noticias de '+CITIES[city].corto:'tendencias de Argentina')+'.<br>Tocá <b>Buscar con Gemini</b>.</div>';
     $('#allSrc').innerHTML=''; return;
   }
   const mins=Math.round((Date.now()-d.at)/60000);
@@ -304,11 +316,16 @@ function renderRank(){
   const sb=d.searchHtml?'<div class="searchbox"><iframe sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="'+esc(d.searchHtml)+'"></iframe></div>':'';
   const all=(d.all||[]).map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.medio)}</a>`).join('');
   $('#allSrc').innerHTML=(sb||all)?`<div class="card"><div class="out-h"><span>Fuentes de la búsqueda</span></div>${sb}<div class="srcs">${all}</div></div>`:'';
-  document.querySelectorAll('[data-red]').forEach(b=>b.onclick=()=>toRedaccion(d.items[+b.dataset.red]));
+  document.querySelectorAll('[data-red]').forEach(b=>b.onclick=()=>toRedaccion(d.items[+b.dataset.red], tab==='noticias'?city:null));
 }
-document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
-  tab=c.dataset.tab; document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c)); renderRank();
+document.querySelectorAll('.chip[data-tab]').forEach(c=>c.onclick=()=>{
+  tab=c.dataset.tab; document.querySelectorAll('.chip[data-tab]').forEach(x=>x.classList.toggle('on',x===c)); renderRank();
 });
+document.querySelectorAll('.chip.city').forEach(c=>c.onclick=()=>{
+  city=c.dataset.city; LS.set('rv_city',city); setRedCity(city);
+  document.querySelectorAll('.chip.city').forEach(x=>x.classList.toggle('on',x===c)); renderRank();
+});
+function setRedCity(c){ redCity=c; $('#redCity').textContent=CITIES[c].medio; }
 
 $('#btnBuscar').onclick=async()=>{
   const b=$('#btnBuscar'); b.disabled=true; b.innerHTML='<span class="spin"></span> Buscando en Google…';
@@ -318,7 +335,7 @@ $('#btnBuscar').onclick=async()=>{
     let items=parseJSON(text); if(!Array.isArray(items)) items=items.items||[];
     items.sort((a,b)=>(b.puntaje||0)-(a.puntaje||0));
     const all=mapSources(text,meta,items);
-    saveRank(tab,{items,all,via:'api',searchHtml:((meta||{}).searchEntryPoint||{}).renderedContent||''});
+    saveRank(rankKey(),{items,all,via:'api',searchHtml:((meta||{}).searchEntryPoint||{}).renderedContent||''});
     renderRank();
   }catch(e){ $('#rankErr').innerHTML='<div class="err">'+esc(e.message)+'</div>'; }
   b.disabled=false; b.innerHTML='🔎 Buscar con Gemini';
@@ -332,20 +349,23 @@ $('#btnLoadB').onclick=()=>{
     let items=parseJSON($('#pasteB').value); if(!Array.isArray(items)) items=items.items||[];
     if(!items.length) throw new Error('No encontré temas en lo que pegaste.');
     items.sort((a,b)=>(b.puntaje||0)-(a.puntaje||0));
-    saveRank(tab,{items,all:[],via:'chat'}); $('#pasteB').value=''; $('#planb').hidden=true; renderRank(); toast('Ranking cargado');
+    saveRank(rankKey(),{items,all:[],via:'chat'}); $('#pasteB').value=''; $('#planb').hidden=true; renderRank(); toast('Ranking cargado');
   }catch(e){ $('#rankErr').innerHTML='<div class="err">No pude leer la respuesta. Asegurate de copiar todo lo que respondió Gemini.</div>'; }
 };
 
 /* ---------- Redacción ---------- */
 let lastRed=null;
-function toRedaccion(it){
+function toRedaccion(it, c){
+  setRedCity(c||city);
   $('#titulo').value=it.titulo||'';
   const f=(it.fuentes||[]).map(x=>(x.medio||'')+' '+(x.url||'')).join('\n');
   $('#ctx').value=[it.resumen, it.tendencia?('Tendencia: '+it.tendencia):'', f?('Fuentes:\n'+f):''].filter(Boolean).join('\n');
   $('#redOut').innerHTML=''; go('redaccion'); $('#titulo').focus();
 }
 function promptRed(t,ctx){
-  return `Sos redactor de VIVE CABA, medio digital de la Ciudad de Buenos Aires. Hoy es ${hoy()}.
+  const C=CITIES[redCity];
+  return `Sos redactor de ${C.medio}, medio digital de ${C.nombre}. Hoy es ${hoy()}.
+Escribí para el público de ${C.corto}: si el tema es nacional, contá cómo impacta en ${C.corto}.
 Tema: "${t}"
 ${ctx?'Datos que ya tengo:\n'+ctx+'\n':''}
 Escribí en español rioplatense, claro y neutral. Reglas:
@@ -356,7 +376,7 @@ Escribí en español rioplatense, claro y neutral. Reglas:
 - No inventes datos: si algo no está confirmado, no lo pongas.
 Respondé SOLO con un JSON (sin texto antes ni después) con esta forma exacta:
 {"nota":{"titulo":"","bajada":"","cuerpo":"4 a 6 párrafos separados por salto de línea"},
-"copy":"texto para Instagram con gancho, 2 a 4 líneas, cerrando con 3 a 5 hashtags",
+"copy":"texto para Instagram con gancho, 2 a 4 líneas, cerrando con 3 a 5 hashtags, uno de la ciudad",
 "historia":{"bajada":"frase corta arriba del título","titulo":"título corto e intrigante"},
 "carrusel":[{"titulo":"","texto":""}],
 "reel":{"portada_bajada":"","portada_titulo":"","guion":["escena 1: texto en pantalla / voz en off"]},
@@ -410,7 +430,9 @@ function toPlacas(k){
 }
 
 /* ---------- Inicio ---------- */
-setLinks(); renderRank();
+setLinks();
+document.querySelectorAll('.chip.city').forEach(x=>x.classList.toggle('on',x.dataset.city===city));
+setRedCity(city); renderRank();
 if(!cfg().key) setTimeout(openSettings,400);
 </script>
 </body>
