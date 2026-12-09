@@ -523,10 +523,22 @@ const PLANB_EXTRA=`\nPoné el JSON dentro de un bloque de código (\`\`\`json ..
 function promptSem(){
   const C=CITIES[city];
   return `Sos editor de ${C.medio}, un medio digital de ${C.nombre}. Hoy es ${hoy()} (hora de Argentina).
-Buscá en Google los 7 eventos más importantes de los próximos 7 días para el público de ${C.corto}: partidos de fútbol y otros deportes, política (sesiones, votaciones, actos, elecciones, anuncios), economía (datos oficiales, paros, aumentos), recitales, festivales y eventos masivos, y fechas clave. Priorizá lo que pasa en ${C.zona} y sumá lo nacional o internacional grande que le importe a la gente de ${C.corto} (por ejemplo, la Selección o una votación clave).
-Solo eventos confirmados, con fecha y hora verificadas. No inventes nada.
-Respondé SOLO con un JSON (sin texto antes ni después), un array de 7 objetos ordenados por fecha:
-[{"dia":"MIÉ","fecha":"10/12","hora":"21 h","titulo":"título conciso y clickeable","categoria":"Fútbol|Deportes|Política|Economía|Espectáculos|Cultura|Sociedad","lugar":"","por_que":"por qué importa, en una frase","importancia":90,"fuentes":[{"medio":"nombre del sitio","url":"link directo"}]}]
+Buscá en Google los 7 eventos y fechas más importantes de los próximos 7 días para el público de ${C.corto}. Priorizá lo que pasa en ${C.zona} y sumá lo nacional que le cambie el día a día a la gente de ${C.corto}.
+Revisá TODAS estas categorías y elegí lo más fuerte:
+- Servicios: paros de transporte, cortes de calles, subte o trenes, obras, cortes de luz o agua programados, cambios de horario.
+- Bolsillo: aumentos que arrancan esa semana (transporte, tarifas, prepagas, alquileres), fechas de cobro (aguinaldo, jubilaciones, AUH), vencimientos de impuestos.
+- Política: sesiones de la Legislatura o del Concejo Deliberante, anuncios oficiales, elecciones, marchas grandes.
+- Clima: alertas y días extremos.
+- Feriados y fines de semana largos: qué abre, qué cierra y cómo funciona el transporte.
+- Eventos masivos: recitales grandes, festivales, ferias, maratones, eventos gratis de la ciudad.
+- Salidas: aperturas, ferias gastronómicas, semanas o noches temáticas.
+- Deportes: fútbol y otros deportes donde jueguen argentinos o que se jueguen en la ciudad.
+- Cultura: estrenos, muestras y obras destacadas.
+- Fechas clave: efemérides, días nacionales, inscripciones escolares o trámites que vencen.
+Priorizá lo que más gente necesita saber o va a guardar y compartir (servicios y bolsillo primero), y que el top 7 sea variado: no más de 2 eventos de la misma categoría.
+Solo eventos confirmados, con fecha (y hora si corresponde) verificadas en fuentes oficiales. No inventes nada.
+Respondé SOLO con un JSON dentro de un bloque de código (\`\`\`json ... \`\`\`), sin texto antes ni después: un array de 7 objetos ordenados por fecha:
+[{"dia":"MIÉ","fecha":"10/12","hora":"21 h o vacío si es todo el día","titulo":"título conciso y clickeable","categoria":"Servicios|Bolsillo|Política|Clima|Feriado|Eventos|Salidas|Deportes|Cultura|Fechas clave","lugar":"","por_que":"por qué le importa a la gente, en una frase","importancia":90,"fuentes":[{"medio":"nombre del sitio","url":"link directo"}]}]
 No nombres medios de comunicación en los textos.`;
 }
 
