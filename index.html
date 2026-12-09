@@ -213,7 +213,7 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
     <div class="opts">
       <button class="glass opt" data-flow="contenido"><div class="ic"><i class="ti ti-pencil"></i></div><div><b>Contenido</b><span>Redacción única: pegás la info (un video viral, una gacetilla, un dato) y armás todo.</span><div class="go">Empezar <i class="ti ti-arrow-right"></i></div></div></button>
       <button class="glass opt" data-flow="ranking"><div class="ic"><i class="ti ti-chart-bar"></i></div><div><b>Ranking</b><span>Lo más fuerte de hoy y las tendencias, ordenado por puntaje.</span><div class="go">Empezar <i class="ti ti-arrow-right"></i></div></div></button>
-      <button class="glass opt" data-flow="agenda"><div class="ic"><i class="ti ti-calendar-event"></i></div><div><b>Agenda</b><span>El top 7 de la semana: fútbol, política, eventos y fechas clave.</span><div class="go">Empezar <i class="ti ti-arrow-right"></i></div></div></button>
+      <button class="glass opt" data-flow="agenda"><div class="ic"><i class="ti ti-calendar-event"></i></div><div><b>Agenda</b><span>Los 7 eventos programados de la semana que hay que cubrir: política, economía, paros, servicios y más.</span><div class="go">Empezar <i class="ti ti-arrow-right"></i></div></div></button>
     </div>
   </section>
 
@@ -523,22 +523,22 @@ const PLANB_EXTRA=`\nPoné el JSON dentro de un bloque de código (\`\`\`json ..
 function promptSem(){
   const C=CITIES[city];
   return `Sos editor de ${C.medio}, un medio digital de ${C.nombre}. Hoy es ${hoy()} (hora de Argentina).
-Buscá en Google los 7 eventos y fechas más importantes de los próximos 7 días para el público de ${C.corto}. Priorizá lo que pasa en ${C.zona} y sumá lo nacional que le cambie el día a día a la gente de ${C.corto}.
-Revisá TODAS estas categorías y elegí lo más fuerte:
-- Servicios: paros de transporte, cortes de calles, subte o trenes, obras, cortes de luz o agua programados, cambios de horario.
-- Bolsillo: aumentos que arrancan esa semana (transporte, tarifas, prepagas, alquileres), fechas de cobro (aguinaldo, jubilaciones, AUH), vencimientos de impuestos.
-- Política: sesiones de la Legislatura o del Concejo Deliberante, anuncios oficiales, elecciones, marchas grandes.
-- Clima: alertas y días extremos.
+Armá la AGENDA DE COBERTURA de los próximos 7 días: los 7 eventos PROGRAMADOS con anticipación más importantes que ${C.medio} tiene que cubrir sí o sí. Priorizá lo que pasa en ${C.zona} y sumá lo nacional que impacte en la gente de ${C.corto}.
+Solo cosas que tienen fecha fijada y se pueden planificar. NO incluyas clima, pronósticos ni hechos imprevistos.
+Buscá en Google en TODAS estas categorías y elegí lo más fuerte:
+- Política: sesiones y votaciones de la Legislatura, el Concejo Deliberante o el Congreso, debates, juras, actos y anuncios oficiales con fecha, reuniones de gabinete, viajes oficiales, elecciones.
+- Economía: publicación de datos oficiales (inflación del INDEC, desempleo, pobreza, actividad), paritarias, licitaciones, vencimientos de deuda, aumentos que arrancan (transporte, tarifas, prepagas, alquileres, combustible), fechas de cobro (aguinaldo, jubilaciones, AUH), vencimientos de impuestos.
+- Social y gremial: paros y huelgas anunciados, marchas y movilizaciones convocadas, cortes y protestas programadas, asambleas, audiencias y juicios importantes.
+- Servicios: cortes programados de calles, subte, trenes, luz o agua, obras con fecha de inicio, cambios de recorridos u horarios.
 - Feriados y fines de semana largos: qué abre, qué cierra y cómo funciona el transporte.
 - Eventos masivos: recitales grandes, festivales, ferias, maratones, eventos gratis de la ciudad.
-- Salidas: aperturas, ferias gastronómicas, semanas o noches temáticas.
-- Deportes: fútbol y otros deportes donde jueguen argentinos o que se jueguen en la ciudad.
-- Cultura: estrenos, muestras y obras destacadas.
-- Fechas clave: efemérides, días nacionales, inscripciones escolares o trámites que vencen.
-Priorizá lo que más gente necesita saber o va a guardar y compartir (servicios y bolsillo primero), y que el top 7 sea variado: no más de 2 eventos de la misma categoría.
-Solo eventos confirmados, con fecha (y hora si corresponde) verificadas en fuentes oficiales. No inventes nada.
+- Deportes (solo lo más importante): fútbol (clásicos, definiciones, finales, copas, la Selección y argentinos en ligas grandes del exterior), y de otros deportes solo lo que convoca mucha gente: finales o partidos clave de básquet, tenis, rugby (Pumas), hockey (Leonas), automovilismo (Fórmula 1, TC), boxeo y grandes torneos internacionales. Nada de partidos comunes o de poco interés. Máximo 2 eventos deportivos en el top 7.
+- Cultura y salidas: estrenos, muestras, aperturas y noches temáticas destacadas.
+- Fechas clave: efemérides y días nacionales que den para contenido, inscripciones escolares, trámites que vencen.
+Priorizá lo que más impacto tiene en la vida de la gente (política, economía, paros y servicios primero) y que el top 7 sea variado: no más de 2 eventos de la misma categoría.
+Solo eventos confirmados, con fecha (y hora si corresponde) verificadas en fuentes oficiales o en los convocantes. No inventes nada.
 Respondé SOLO con un JSON dentro de un bloque de código (\`\`\`json ... \`\`\`), sin texto antes ni después: un array de 7 objetos ordenados por fecha:
-[{"dia":"MIÉ","fecha":"10/12","hora":"21 h o vacío si es todo el día","titulo":"título conciso y clickeable","categoria":"Servicios|Bolsillo|Política|Clima|Feriado|Eventos|Salidas|Deportes|Cultura|Fechas clave","lugar":"","por_que":"por qué le importa a la gente, en una frase","importancia":90,"fuentes":[{"medio":"nombre del sitio","url":"link directo"}]}]
+[{"dia":"MIÉ","fecha":"10/12","hora":"10 h o vacío si es todo el día","titulo":"título conciso y clickeable","categoria":"Política|Economía|Social|Servicios|Feriado|Eventos|Deportes|Cultura|Fechas clave","lugar":"","por_que":"por qué hay que cubrirlo, en una frase","importancia":90,"fuentes":[{"medio":"nombre del sitio","url":"link directo"}]}]
 No nombres medios de comunicación en los textos.`;
 }
 
