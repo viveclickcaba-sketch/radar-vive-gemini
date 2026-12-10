@@ -262,6 +262,7 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
         <div class="eyebrow" id="stepNum"></div>
         <h2 id="stepTitle" style="margin:0"></h2>
       </div>
+      <button class="back" id="fwd" aria-label="Volver a donde estabas" title="Volver a donde estabas" hidden><i class="ti ti-arrow-right"></i></button>
     </div>
     <div class="bar" id="bar"></div>
     <div id="err"></div>
@@ -546,16 +547,18 @@ let city=LS.get('rv_city','caba');
 
 const PROMPTS={
   noticias:()=>{ const C=CITIES[city]; return `Sos editor de ${C.medio}, un medio digital de ${C.nombre}. Hoy es ${hoy()} (hora de Argentina).
-Buscá en Google las noticias más importantes y con más repercusión de las últimas 12 horas de ${C.zona}. Sumá también temas nacionales solo si impactan fuerte en la vida de la gente de ${C.corto}. Armá un ranking de 10 temas.
+${'IMPORTANTE: hacé una búsqueda NUEVA en Google ahora mismo. No uses tu memoria, lo que sabías de antes ni resultados de mensajes anteriores de esta conversación. Solo notas publicadas hoy o en las últimas 24 horas (hora de Argentina); si algo es de antes, NO lo incluyas.'}
+Buscá en Google las noticias más importantes y con más repercusión de las últimas 24 horas de ${C.zona}. Sumá también temas nacionales solo si impactan fuerte en la vida de la gente de ${C.corto}. Armá un ranking de 10 temas.
 Puntaje de 0 a 100 según: cantidad de fuentes que lo cubren, qué tan reciente es, si es tendencia en búsquedas o redes, e interés para el público de ${C.corto}. Priorizá lo local.
 Respondé SOLO con un JSON (sin texto antes ni después), un array de objetos con esta forma:
-[{"titulo":"título conciso, claro y clickeable, sin vueltas","resumen":"2 frases con los datos clave","seccion":"CABA|Política|Economía|Sociedad|Cultura|Espectáculos|Deportes|Internacional","puntaje":90,"por_que":"por qué pega, en una frase"}]
+[{"titulo":"título conciso, claro y clickeable, sin vueltas","publicado":"AAAA-MM-DD HH:MM (fecha y hora de Argentina en que se publicó la nota más reciente sobre el tema)","resumen":"2 frases con los datos clave","seccion":"CABA|Política|Economía|Sociedad|Cultura|Espectáculos|Deportes|Internacional","puntaje":90,"por_que":"por qué pega, en una frase"}]
 Ordenalo de mayor a menor puntaje. No nombres medios de comunicación en los textos.`; },
   tendencias:()=>`Sos editor de VIVE, un medio digital argentino. Hoy es ${hoy()} (hora de Argentina).
+${'IMPORTANTE: hacé una búsqueda NUEVA en Google ahora mismo. No uses tu memoria, lo que sabías de antes ni resultados de mensajes anteriores de esta conversación. Solo notas publicadas hoy o en las últimas 24 horas (hora de Argentina); si algo es de antes, NO lo incluyas.'}
 Buscá en Google cuáles son AHORA las tendencias de búsqueda de Google en Argentina y los trending topics de X (Twitter) en Argentina, y explicá qué pasó en cada una. Armá un ranking de 10.
 Puntaje de 0 a 100 según volumen de conversación, qué tan reciente es e interés para el público argentino.
 Respondé SOLO con un JSON (sin texto antes ni después), un array de objetos con esta forma:
-[{"titulo":"título conciso y clickeable que explique la tendencia","tendencia":"el término o #hashtag tal cual","origen":"Google|X","resumen":"2 frases sobre por qué es tendencia","seccion":"CABA|Política|Economía|Sociedad|Cultura|Espectáculos|Deportes|Internacional","puntaje":90,"por_que":"por qué sirve para publicar, en una frase"}]
+[{"titulo":"título conciso y clickeable que explique la tendencia","publicado":"AAAA-MM-DD HH:MM (fecha y hora de Argentina de la nota más reciente que la explica)","tendencia":"el término o #hashtag tal cual","origen":"Google|X","resumen":"2 frases sobre por qué es tendencia","seccion":"CABA|Política|Economía|Sociedad|Cultura|Espectáculos|Deportes|Internacional","puntaje":90,"por_que":"por qué sirve para publicar, en una frase"}]
 Ordenalo de mayor a menor puntaje. No nombres medios de comunicación en los textos.`
 };
 
@@ -577,9 +580,9 @@ Buscá en Google en TODAS estas categorías y elegí lo más fuerte:
 - Cultura y salidas: estrenos, muestras, aperturas y noches temáticas destacadas.
 - Fechas clave: efemérides y días nacionales que den para contenido, inscripciones escolares, trámites que vencen.
 Priorizá lo que más impacto tiene en la vida de la gente (política, economía, paros y servicios primero) y que el top 7 sea variado: no más de 2 eventos de la misma categoría.
-Solo eventos confirmados, con fecha (y hora si corresponde) verificadas en fuentes oficiales o en los convocantes. No inventes nada.
+Hacé una búsqueda NUEVA en Google ahora mismo; no uses tu memoria ni mensajes anteriores. Solo eventos de HOY en adelante: nada que ya haya pasado. Solo eventos confirmados, con fecha (y hora si corresponde) verificadas en fuentes oficiales o en los convocantes. No inventes nada.
 Respondé SOLO con un JSON dentro de un bloque de código (\`\`\`json ... \`\`\`), sin texto antes ni después: un array de 7 objetos ordenados por fecha:
-[{"dia":"MIÉ","fecha":"10/12","hora":"10 h o vacío si es todo el día","titulo":"título conciso y clickeable","categoria":"Política|Economía|Social|Servicios|Feriado|Eventos|Deportes|Cultura|Fechas clave","lugar":"","por_que":"por qué hay que cubrirlo, en una frase","importancia":90,"fuentes":[{"medio":"nombre del sitio","url":"link directo"}]}]
+[{"dia":"MIÉ","fecha":"10/12","fecha_iso":"AAAA-MM-DD","hora":"10 h o vacío si es todo el día","titulo":"título conciso y clickeable","categoria":"Política|Economía|Social|Servicios|Feriado|Eventos|Deportes|Cultura|Fechas clave","lugar":"","por_que":"por qué hay que cubrirlo, en una frase","importancia":90,"fuentes":[{"medio":"nombre del sitio","url":"link directo"}]}]
 No nombres medios de comunicación en los textos.`;
 }
 
@@ -671,7 +674,7 @@ function toPlacas(k){
 }
 
 if(!CITIES[city]) city='caba';
-let redCity=city, tab='noticias', lastRed=null, flow=null, stepIdx=0, filt='Todos', pending=null, activeId=null, sel=new Set(), lastListFlow=null;
+let redCity=city, tab='noticias', lastRed=null, flow=null, stepIdx=0, filt='Todos', pending=null, activeId=null, sel=new Set(), lastListFlow=null, maxIdx=0, showOld=false;
 const rankKey=()=> tab==='noticias' ? 'noticias_'+city : 'tendencias';
 const FLOWS={
   contenido:{name:'Contenido', steps:['ciudad','info','redaccion','publicar']},
@@ -695,13 +698,14 @@ document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{ setCity(b.da
 /* ---------- Navegación por pasos ---------- */
 function showHome(){ flow=null; $('#v-home').hidden=false; $('#v-wiz').hidden=true; $('#v-curso').hidden=true; $('#nextbar').hidden=true; updCursoChip(); window.scrollTo({top:0}); }
 function startFlow(f){
-  flow=f; stepIdx=0; filt='Todos'; $('#err').innerHTML='';
+  flow=f; stepIdx=0; maxIdx=0; filt='Todos'; showOld=false; $('#err').innerHTML='';
   if(f!=='contenido'){ /* el tema se elige del listado */ }
   $('#v-home').hidden=true; $('#v-curso').hidden=true; $('#v-wiz').hidden=false; renderStep();
 }
 const curStep=()=>FLOWS[flow].steps[stepIdx];
 function renderStep(){
   const F=FLOWS[flow], s=curStep();
+  maxIdx=Math.max(maxIdx,stepIdx); $('#fwd').hidden=stepIdx>=maxIdx;
   $('#stepNum').textContent=F.name+' · Paso '+(stepIdx+1)+' de '+F.steps.length;
   $('#stepTitle').textContent= s==='buscar' && flow==='agenda' ? 'Buscá la agenda de la semana' : (s==='elegir' && flow==='agenda' ? 'Elegí el evento' : TITLES[s]);
   $('#bar').innerHTML=F.steps.map((x,i)=>`<div class="${i<=stepIdx?'d':''}"></div>`).join('');
@@ -727,6 +731,7 @@ function nextStep(){
 }
 function goStep(name){ const i=FLOWS[flow].steps.indexOf(name); if(i>=0){ stepIdx=i; renderStep(); } }
 $('#next').onclick=nextStep;
+$('#fwd').onclick=()=>{ if(stepIdx<maxIdx){ stepIdx++; renderStep(); } };
 $('#back').onclick=()=>{ if(stepIdx===0) showHome(); else { stepIdx--; renderStep(); } };
 $('#home').onclick=showHome;
 document.querySelectorAll('[data-flow]').forEach(b=>b.onclick=()=>{ sel.clear(); lastRed=null; activeId=null; if(b.dataset.flow==='contenido'){ $('#titulo').value=''; $('#ctx').value=''; } startFlow(b.dataset.flow); });
@@ -776,7 +781,7 @@ $('#loadB').onclick=()=>{
   try{
     const items=normList(parseJSON($('#pasteB').value)); if(!items.length) throw 0;
     if(flow!=='agenda') items.sort((a,b)=>(b.puntaje||0)-(a.puntaje||0));
-    saveList(items,{via:'chat'}); $('#pasteB').value=''; toast(flow==='agenda'?'Agenda cargada':'Ranking cargado'); filt='Todos'; goStep('elegir');
+    saveList(items,{via:'chat'}); showOld=false; $('#pasteB').value=''; toast(flow==='agenda'?'Agenda cargada':'Ranking cargado'); filt='Todos'; goStep('elegir');
   }catch(e){ $('#err').innerHTML='<div class="err">No pude leer la respuesta. Copiala con el botón Copiar del bloque de código de Gemini.</div>'; }
 };
 $('#directB').onclick=async()=>{
@@ -791,6 +796,15 @@ $('#directB').onclick=async()=>{
 };
 
 /* ---------- Elegir ---------- */
+function arDate(str){ if(!str) return null; const m=String(str).match(/(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/); if(!m) return null; const d=new Date(`${m[1]}-${m[2]}-${m[3]}T${(m[4]||'12').padStart(2,'0')}:${m[5]||'00'}:00-03:00`); return isNaN(d)?null:d; }
+function todayAR(){ return new Date().toLocaleDateString('en-CA',{timeZone:'America/Argentina/Buenos_Aires'}); }
+function ageInfo(x){
+  if(flow==='agenda'){ const iso=(x.fecha_iso||'').slice(0,10); if(iso && iso<todayAR()) return {old:true,label:'Ya pasó'}; return {old:false,label:''}; }
+  const d=arDate(x.publicado); if(!d) return {old:false,label:''};
+  const h=(Date.now()-d.getTime())/3600000;
+  const lab=h<1?'hace menos de 1 h':h<24?'hace '+Math.round(h)+' h':'hace '+Math.round(h/24)+(Math.round(h/24)===1?' día':' días');
+  return {old:h>24,label:lab};
+}
 function level(p){ return p>=85?['crit','CRÍTICO']:p>=70?['alta','ALTA']:['media','MEDIA']; }
 function renderList(){
   const d=loadList(), ag=flow==='agenda';
@@ -800,24 +814,29 @@ function renderList(){
   $('#filters').innerHTML=cats.map(c=>`<button class="chip ${c===filt?'on':''}" data-f="${esc(c)}">${esc(c)}</button>`).join('');
   document.querySelectorAll('#filters .chip').forEach(c=>c.onclick=()=>{ filt=c.dataset.f; renderList(); });
   $('#listMeta').textContent=(ag?'Agenda de ':tab==='noticias'?'Noticias de ':'Tendencias de ')+(ag||tab==='noticias'?CITIES[city].corto:'Argentina')+' · '+ago(d.at)+' · '+d.items.length+(ag?' eventos':' temas');
-  const shown=d.items.map((x,i)=>({x,i})).filter(o=>filt==='Todos'||(o.x.seccion||o.x.categoria)===filt);
-  $('#list').innerHTML=shown.map(({x,i})=>{
+  const all=d.items.map((x,i)=>({x,i,a:ageInfo(x)})).filter(o=>filt==='Todos'||(o.x.seccion||o.x.categoria)===filt);
+  const nOld=all.filter(o=>o.a.old).length;
+  const shown=all.filter(o=>showOld||!o.a.old);
+  const oldBtn=nOld?`<button class="btn btn-soft btn-sm" id="toggleOld" style="margin:0 0 10px"><i class="ti ti-${showOld?'eye-off':'history'}"></i> ${showOld?'Ocultar':'Mostrar'} ${nOld} ${flow==='agenda'?(nOld===1?'evento que ya pasó':'eventos que ya pasaron'):(nOld===1?'noticia vieja':'noticias viejas')}</button>`:'';
+  $('#list').innerHTML=oldBtn+(shown.length?'':'<div class="note">No hay temas nuevos en esta lista. Pedí un ranking nuevo en un chat nuevo de Gemini.</div>')+shown.map(({x,i,a})=>{
+    const oldTag=a.old?`<span class="st fila" style="margin:0 0 4px">${flow==='agenda'?'YA PASÓ':'VIEJA · '+esc(a.label)}</span><br>`:'';
     const src=(x.fuentes||[]).slice(0,3).map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.medio||host(f.url))}</a>`).join('');
     if(ag){
       const hot=(Number(x.importancia)||0)>=85;
-      return `<div class="glass item ${hot?'crit':''} ${sel.has(i)?'sel':''}"><div class="ck ${sel.has(i)?'on':''}" data-ck="${i}" role="checkbox" aria-checked="${sel.has(i)}" aria-label="Seleccionar">${sel.has(i)?'<i class="ti ti-check"></i>':''}</div><div class="ev-day"><b>${esc(x.dia||'')}</b><small>${esc(x.fecha||'')}</small><small>${esc(x.hora||'')}</small></div><div style="flex:1;min-width:0">
-        <h3>${esc(x.titulo)}</h3><div class="meta">${esc(x.categoria||'')}${x.lugar?' · '+esc(x.lugar):''}</div>
+      return `<div class="glass item ${hot&&!a.old?'crit':''} ${sel.has(i)?'sel':''}" style="${a.old?'opacity:.55':''}"><div class="ck ${sel.has(i)?'on':''}" data-ck="${i}" role="checkbox" aria-checked="${sel.has(i)}" aria-label="Seleccionar">${sel.has(i)?'<i class="ti ti-check"></i>':''}</div><div class="ev-day"><b>${esc(x.dia||'')}</b><small>${esc(x.fecha||'')}</small><small>${esc(x.hora||'')}</small></div><div style="flex:1;min-width:0">
+        ${oldTag}<h3>${esc(x.titulo)}</h3><div class="meta">${esc(x.categoria||'')}${x.lugar?' · '+esc(x.lugar):''}</div>
         <div class="desc">${esc(x.por_que||'')}</div>${src?`<div class="srcs">${src}</div>`:''}
         <button class="btn btn-gem btn-sm" data-pick-item="${i}"><i class="ti ti-message-circle"></i> Redactar en mi Gemini</button></div></div>`;
     }
     const p=Number(x.puntaje)||0, [cls,lab]=level(p);
-    return `<div class="glass item ${cls==='crit'?'crit':''} ${sel.has(i)?'sel':''}"><div class="ck ${sel.has(i)?'on':''}" data-ck="${i}" role="checkbox" aria-checked="${sel.has(i)}" aria-label="Seleccionar">${sel.has(i)?'<i class="ti ti-check"></i>':''}</div><div class="sc ${cls}">${p}<small>${lab}</small></div><div style="flex:1;min-width:0">
-      <h3>${esc(x.titulo)}</h3><div class="meta">${esc(x.seccion||'')}${x.tendencia?' · '+esc(x.origen||'')+' '+esc(x.tendencia):''}${(x.fuentes||[]).length?' · '+x.fuentes.length+(x.fuentes.length===1?' fuente':' fuentes'):''}</div>
+    return `<div class="glass item ${cls==='crit'&&!a.old?'crit':''} ${sel.has(i)?'sel':''}" style="${a.old?'opacity:.55':''}"><div class="ck ${sel.has(i)?'on':''}" data-ck="${i}" role="checkbox" aria-checked="${sel.has(i)}" aria-label="Seleccionar">${sel.has(i)?'<i class="ti ti-check"></i>':''}</div><div class="sc ${cls}">${p}<small>${lab}</small></div><div style="flex:1;min-width:0">
+      ${oldTag}<h3>${esc(x.titulo)}</h3><div class="meta">${a.label&&!a.old?esc(a.label)+' · ':''}${esc(x.seccion||'')}${x.tendencia?' · '+esc(x.origen||'')+' '+esc(x.tendencia):''}${(x.fuentes||[]).length?' · '+x.fuentes.length+(x.fuentes.length===1?' fuente':' fuentes'):''}</div>
       <div class="desc">${esc(x.resumen||'')}${x.por_que?'<br><span style="color:rgba(255,255,255,.65)">Por qué pega: '+esc(x.por_que)+'</span>':''}</div>
       ${src?`<div class="srcs">${src}</div>`:''}
       <button class="btn btn-gem btn-sm" data-pick-item="${i}"><i class="ti ti-message-circle"></i> Redactar en mi Gemini</button></div></div>`;
   }).join('');
   document.querySelectorAll('[data-pick-item]').forEach(b=>b.onclick=()=>pickItem(d.items[+b.dataset.pickItem]));
+  if($('#toggleOld')) $('#toggleOld').onclick=()=>{ showOld=!showOld; renderList(); };
   document.querySelectorAll('[data-ck]').forEach(c=>c.onclick=()=>{ const i=+c.dataset.ck; if(sel.has(i)) sel.delete(i); else { if(sel.size>=5){ toast('Máximo 5 temas por vez'); return; } sel.add(i); } refreshStep(); });
 }
 function itemCtx(x){
@@ -1004,7 +1023,7 @@ function openDraft(id){
   activeId=id; lastRed=d.red; redCity=d.city; setCity(d.city);
   $('#titulo').value=d.titulo; $('#ctx').value=d.ctx||'';
   flow=d.flow||'contenido'; $('#v-home').hidden=true; $('#v-curso').hidden=true; $('#v-wiz').hidden=false;
-  stepIdx=FLOWS[flow].steps.indexOf('redaccion'); renderStep();
+  stepIdx=FLOWS[flow].steps.indexOf('redaccion'); maxIdx=d.red?stepIdx+1:stepIdx; renderStep();
 }
 $('#loadD').onclick=()=>{
   $('#cursoErr').innerHTML='';
@@ -1041,6 +1060,17 @@ async function redactSelected(){
   showCurso(true);
   await openGemini(promptMulti(made),{ta:'#pasteD',btn:'#loadD',curso:true});
 }
+
+/* ---------- Botón "atrás" del celular ---------- */
+let lastBack=0;
+try{ history.replaceState({r:'base'},''); history.pushState({r:'app'},''); }catch(e){}
+window.addEventListener('popstate',()=>{
+  const st=$('#settings'); if(st.open){ st.close(); history.pushState({r:'app'},''); return; }
+  if(!$('#v-wiz').hidden){ if(stepIdx>0){ stepIdx--; renderStep(); } else showHome(); history.pushState({r:'app'},''); return; }
+  if(!$('#v-curso').hidden){ showHome(); history.pushState({r:'app'},''); return; }
+  if(Date.now()-lastBack<2500){ history.back(); return; }
+  lastBack=Date.now(); toast('Tocá atrás otra vez para salir del Radar'); history.pushState({r:'app'},'');
+});
 
 /* ---------- Ajustes ---------- */
 function openSettings(){ const c=cfg(); $('#sKey').value=c.key; $('#sModel').value=LS.get('rv_model',''); $('#sPlacas').value=c.placas; $('#sCobrar').value=c.cobrar; $('#settings').showModal(); }
