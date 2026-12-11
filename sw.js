@@ -1,6 +1,6 @@
 /* Radar VIVE: abre rápido y funciona con poca señal.
    Siempre intenta traer la versión nueva; si tarda o no hay internet, usa la guardada. */
-const CACHE='radar-vive-v6';
+const CACHE='radar-vive-v7';
 const BASE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{ self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c=>c.addAll(BASE)).catch(()=>{})); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
