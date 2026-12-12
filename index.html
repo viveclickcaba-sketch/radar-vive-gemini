@@ -520,6 +520,9 @@ function parseJSON(text){
   }
   return JSON.parse(out);
 }
+/* Gemini a veces manda la redacción dentro de una lista [ {...} ]: la saco de ahí */
+function redList(x){ if(Array.isArray(x)) return x.flatMap(redList); if(x&&x.nota) return [x]; if(x&&typeof x==='object'){ const v=Object.values(x).find(v=>Array.isArray(v)&&v.some(e=>e&&e.nota)); if(v) return redList(v); } return []; }
+function showErr(box,msg){ $(box).innerHTML='<div class="err">'+esc(msg)+'</div>'; toast(msg); }
 /* Une cada tema con las fuentes reales de la búsqueda de Google */
 function mapSources(text, meta, items){
   const chunks=((meta||{}).groundingChunks||[]).map(c=>c.web).filter(Boolean);
@@ -699,7 +702,7 @@ document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{ setCity(b.da
 /* ---------- Navegación por pasos ---------- */
 function showHome(){ flow=null; $('#v-home').hidden=false; $('#v-wiz').hidden=true; $('#v-curso').hidden=true; $('#nextbar').hidden=true; updCursoChip(); window.scrollTo({top:0}); }
 function startFlow(f){
-  flow=f; stepIdx=0; maxIdx=0; filt='Todos'; showOld=false; $('#err').innerHTML='';
+  flow=f; redCity=city; stepIdx=0; maxIdx=0; filt='Todos'; showOld=false; $('#err').innerHTML='';
   if(f!=='contenido'){ /* el tema se elige del listado */ }
   $('#v-home').hidden=true; $('#v-curso').hidden=true; $('#v-wiz').hidden=false; renderStep();
 }
@@ -726,6 +729,7 @@ function refreshStep(){
 }
 function nextStep(){
   const s=curStep();
+  if(s==='ciudad') setCity(city);
   if(s==='elegir' && sel.size){ redactSelected(); return; }
   if(s==='info' && !$('#titulo').value.trim()){ $('#err').innerHTML='<div class="err">Escribí de qué se trata para seguir.</div>'; $('#titulo').focus(); return; }
   if(stepIdx<FLOWS[flow].steps.length-1){ stepIdx++; renderStep(); }
@@ -872,6 +876,7 @@ async function redGem(){
 }
 $('#redGem').onclick=redGem;
 function setRed(r){
+  r=redList(r)[0];
   if(!r||!r.nota) throw new Error('sin nota');
   lastRed=r;
   let d=activeDraft();
@@ -882,7 +887,7 @@ function setRed(r){
 $('#loadR').onclick=()=>{
   $('#err').innerHTML='';
   try{ setRed(parseJSON($('#pasteR').value)); $('#pasteR').value=''; }
-  catch(e){ $('#err').innerHTML='<div class="err">No pude leer la respuesta. Copiala con el botón Copiar del bloque de código de Gemini.</div>'; }
+  catch(e){ showErr('#err','No pude leer la respuesta. Copiala con el botón Copiar del bloque de código de Gemini.'); }
 };
 $('#redDirect').onclick=async()=>{
   const t=$('#titulo').value.trim(); if(!t) return;
@@ -1048,14 +1053,19 @@ function bestDraft(r, prefer){
 function loadInto(id, text){
   $('#cursoErr').innerHTML='';
   try{
-    const r=parseJSON(text); if(!r||!r.nota) throw 0;
-    const d=id?_drafts.find(x=>x.id===id):bestDraft(r,(pending||{}).id); if(!d){ toast('No hay redacciones sin cargar'); return; }
-    d.red=r; d.status='lista'; saveDrafts(); $('#pasteD').value='';
+    const all=redList(parseJSON(text)); if(!all.length) throw 0;
+    const list=id?all.slice(0,1):all; let d=null;
+    for(const r of list){
+      const x=id?_drafts.find(y=>y.id===id):bestDraft(r,(pending||{}).id); if(!x) break;
+      x.red=r; x.status='lista'; d=x;
+    }
+    if(!d){ toast('No hay redacciones sin cargar'); return; }
+    saveDrafts(); $('#pasteD').value='';
     pending=null; LS.set('rv_pending',''); $('#banner').hidden=true;
     renderCurso();
     const left=_drafts.filter(x=>x.status!=='lista').length;
     toast(left?`Cargada en "${(d.titulo||'').slice(0,40)}". Faltan ${left}`:'Cargada. ¡Están todas!');
-  }catch(e){ $('#cursoErr').innerHTML='<div class="err">No pude leer la respuesta. Copiala con el botón Copiar del bloque de código de Gemini.</div>'; }
+  }catch(e){ showErr('#cursoErr','No pude leer la respuesta. Copiala con el botón Copiar del bloque de código de Gemini.'); }
 }
 $('#loadD').onclick=()=>loadInto(null,$('#pasteD').value);
 $('#cursoBack').onclick=()=>showHome();
