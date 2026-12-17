@@ -206,6 +206,13 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
 .curso-chip{display:flex;align-items:center;gap:10px;padding:14px 16px;margin-bottom:16px;cursor:pointer;width:100%;text-align:left}
 .curso-chip b{font-size:15px}
 .curso-chip .n{margin-left:auto;background:#FF0000;border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center;font-weight:800;font-size:13px}
+
+.srcbox{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.srcbox b{display:block;font-size:12px;letter-spacing:.06em;margin-bottom:6px}
+.srcbox .small{font-size:12px;opacity:.7}
+.srcl{display:flex;flex-wrap:wrap;gap:6px}
+.srcl a{font-size:13px;font-weight:600;color:#fff;text-decoration:none;padding:6px 10px;border-radius:999px;background:rgba(255,0,0,.18);border:1px solid rgba(255,0,0,.45)}
+.srcbox.sm{padding:8px 10px;margin-top:8px}.srcbox.sm b{font-size:11px;margin-bottom:4px}.srcbox.sm .srcl a{font-size:12px;padding:4px 8px}
 </style>
 </head>
 <body class="city-caba">
@@ -325,6 +332,7 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
       <div class="glass panel" style="margin-bottom:12px">
         <div class="eyebrow" id="redMedio" style="margin-bottom:4px"></div>
         <div style="font-weight:800" id="temaTxt"></div>
+        <div id="srcRed"></div>
       </div>
       <div class="glass panel" id="askBox">
         <ol class="howto">
@@ -520,9 +528,6 @@ function parseJSON(text){
   }
   return JSON.parse(out);
 }
-/* Gemini a veces manda la redacción dentro de una lista [ {...} ]: la saco de ahí */
-function redList(x){ if(Array.isArray(x)) return x.flatMap(redList); if(x&&x.nota) return [x]; if(x&&typeof x==='object'){ const v=Object.values(x).find(v=>Array.isArray(v)&&v.some(e=>e&&e.nota)); if(v) return redList(v); } return []; }
-function showErr(box,msg){ $(box).innerHTML='<div class="err">'+esc(msg)+'</div>'; toast(msg); }
 /* Une cada tema con las fuentes reales de la búsqueda de Google */
 function mapSources(text, meta, items){
   const chunks=((meta||{}).groundingChunks||[]).map(c=>c.web).filter(Boolean);
@@ -632,7 +637,7 @@ ${busca?'Respondé SOLO con un JSON dentro de un bloque de código (```json ... 
 "historia":{"bajada":"","titulo":""},
 "carrusel":[{"bajada":"solo en la slide 1","titulo":"","texto":"vacío en la slide 1"},{"titulo":"","texto":""}],
 "reel":{"portada_bajada":"","portada_titulo":"","guion":["escena 1: texto en pantalla / voz en off"]},
-"x":"post para X de máximo 280 caracteres, directo, con el dato principal y 1 o 2 hashtags"}`;
+"x":"post para X de máximo 280 caracteres, directo, con el dato principal y 1 o 2 hashtags"${busca?',\n"fuentes":[{"medio":"nombre del sitio","url":"link directo a la nota o página que usaste"}]':''}}`;
 }
 
 function promptNota(){
@@ -702,7 +707,7 @@ document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{ setCity(b.da
 /* ---------- Navegación por pasos ---------- */
 function showHome(){ flow=null; $('#v-home').hidden=false; $('#v-wiz').hidden=true; $('#v-curso').hidden=true; $('#nextbar').hidden=true; updCursoChip(); window.scrollTo({top:0}); }
 function startFlow(f){
-  flow=f; redCity=city; stepIdx=0; maxIdx=0; filt='Todos'; showOld=false; $('#err').innerHTML='';
+  flow=f; stepIdx=0; maxIdx=0; filt='Todos'; showOld=false; $('#err').innerHTML='';
   if(f!=='contenido'){ /* el tema se elige del listado */ }
   $('#v-home').hidden=true; $('#v-curso').hidden=true; $('#v-wiz').hidden=false; renderStep();
 }
@@ -729,7 +734,6 @@ function refreshStep(){
 }
 function nextStep(){
   const s=curStep();
-  if(s==='ciudad') setCity(city);
   if(s==='elegir' && sel.size){ redactSelected(); return; }
   if(s==='info' && !$('#titulo').value.trim()){ $('#err').innerHTML='<div class="err">Escribí de qué se trata para seguir.</div>'; $('#titulo').focus(); return; }
   if(stepIdx<FLOWS[flow].steps.length-1){ stepIdx++; renderStep(); }
@@ -862,11 +866,25 @@ $('#reSearch').onclick=()=>goStep('buscar');
 $('#clearList').onclick=()=>{ if(!confirm('¿Borrar esta lista y empezar de cero?')) return; try{ localStorage.removeItem(listKey()); }catch(e){} goStep('buscar'); toast('Lista borrada'); };
 
 /* ---------- Redacción ---------- */
+/* Links a las notas originales (para buscar fotos y más info) */
+function linksOf(ctx, red){
+  const out=[], seen=new Set();
+  const add=(url,medio)=>{ url=String(url||'').trim().replace(/[).,;]+$/,''); if(!/^https?:\/\//i.test(url)||seen.has(url)) return; seen.add(url); out.push({url,medio:(medio||'').trim()||host(url)}); };
+  String(ctx||'').split('\n').forEach(line=>{ const m=line.match(/https?:\/\/\S+/g); if(m) m.forEach(u=>add(u, line.split(u)[0].replace(/[-–·:•]+\s*$/,'').trim())); });
+  ((red&&red.fuentes)||[]).forEach(f=>add(f.url,f.medio));
+  return out;
+}
+function srcHTML(links, small){
+  if(!links.length) return small?'':'<div class="srcbox"><b>🔗 Notas originales</b><span class="small">Todavía no hay links. Pegá alguno en el contexto o cargá la redacción de Gemini.</span></div>';
+  return `<div class="srcbox${small?' sm':''}"><b>🔗 Notas originales</b><div class="srcl">${links.slice(0,small?3:8).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.medio)} ↗</a>`).join('')}</div></div>`;
+}
+function showSrcRed(){ const d=activeDraft(); const el=$('#srcRed'); if(el) el.innerHTML=srcHTML(linksOf(($('#ctx').value||'')+'\n'+((d&&d.ctx)||''), lastRed||(d&&d.red))); }
 function setupRedaccion(){
   $('#redMedio').textContent=CITIES[redCity].medio;
   $('#temaTxt').textContent=$('#titulo').value||'Sin tema';
   $('#askBox').hidden=!!lastRed; $('#editor').hidden=!lastRed;
   if(lastRed) fillEditor();
+  showSrcRed();
 }
 async function redGem(){
   const t=$('#titulo').value.trim();
@@ -875,19 +893,19 @@ async function redGem(){
   await openGemini(promptRed(t,$('#ctx').value.trim(),true),{ta:'#pasteR',btn:'#loadR',step:'redaccion'});
 }
 $('#redGem').onclick=redGem;
+if($('#ctx')) $('#ctx').addEventListener('input',showSrcRed);
 function setRed(r){
-  r=redList(r)[0];
   if(!r||!r.nota) throw new Error('sin nota');
   lastRed=r;
   let d=activeDraft();
   if(!d){ d=newDraft($('#titulo').value.trim(), $('#ctx').value.trim(), 'lista'); activeId=d.id; }
   d.red=r; d.status='lista'; saveDrafts();
-  refreshStep(); toast('Redacción cargada');
+  refreshStep(); showSrcRed(); toast('Redacción cargada');
 }
 $('#loadR').onclick=()=>{
   $('#err').innerHTML='';
   try{ setRed(parseJSON($('#pasteR').value)); $('#pasteR').value=''; }
-  catch(e){ showErr('#err','No pude leer la respuesta. Copiala con el botón Copiar del bloque de código de Gemini.'); }
+  catch(e){ $('#err').innerHTML='<div class="err">No pude leer la respuesta. Copiala con el botón Copiar del bloque de código de Gemini.</div>'; }
 };
 $('#redDirect').onclick=async()=>{
   const t=$('#titulo').value.trim(); if(!t) return;
@@ -1019,7 +1037,7 @@ function renderCurso(){
     else acts=`<div class="row" style="margin-top:10px"><button class="btn btn-white btn-sm" data-here="${d.id}"><i class="ti ti-clipboard"></i> Pegar acá</button><button class="btn btn-gem btn-sm" data-solo="${d.id}"><i class="ti ti-message-circle"></i> Pedir solo este</button><button class="btn btn-soft btn-sm" data-del="${d.id}" aria-label="Quitar"><i class="ti ti-trash"></i></button></div>
       <div data-manual="${d.id}" hidden style="margin-top:8px"><textarea placeholder="Pegá acá la respuesta de Gemini para este tema" style="min-height:60px"></textarea><button class="btn btn-soft btn-sm" data-loadhere="${d.id}" style="margin-top:6px">Cargar</button></div>`;
     const sc=isReady(d)?'lista':'sin';
-    return `<div class="glass draft ${sc}"><span class="st ${sc}">${isReady(d)?lab.lista:'○ Sin cargar'}</span><div style="font-weight:700;font-size:15px;line-height:1.3">${esc(tit)}</div><div class="small">${esc(CITIES[d.city]?CITIES[d.city].medio:'')}${words?' · '+words+' palabras':''}</div>${acts}</div>`;
+    return `<div class="glass draft ${sc}"><span class="st ${sc}">${isReady(d)?lab.lista:'○ Sin cargar'}</span><div style="font-weight:700;font-size:15px;line-height:1.3">${esc(tit)}</div><div class="small">${esc(CITIES[d.city]?CITIES[d.city].medio:'')}${words?' · '+words+' palabras':''}</div>${srcHTML(linksOf(d.ctx,d.red),true)}${acts}</div>`;
   }).join('');
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openDraft(b.dataset.open));
   document.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{ removeDraft(b.dataset.done); renderCurso(); toast('Listo, se sacó de En curso'); });
@@ -1053,19 +1071,14 @@ function bestDraft(r, prefer){
 function loadInto(id, text){
   $('#cursoErr').innerHTML='';
   try{
-    const all=redList(parseJSON(text)); if(!all.length) throw 0;
-    const list=id?all.slice(0,1):all; let d=null;
-    for(const r of list){
-      const x=id?_drafts.find(y=>y.id===id):bestDraft(r,(pending||{}).id); if(!x) break;
-      x.red=r; x.status='lista'; d=x;
-    }
-    if(!d){ toast('No hay redacciones sin cargar'); return; }
-    saveDrafts(); $('#pasteD').value='';
+    const r=parseJSON(text); if(!r||!r.nota) throw 0;
+    const d=id?_drafts.find(x=>x.id===id):bestDraft(r,(pending||{}).id); if(!d){ toast('No hay redacciones sin cargar'); return; }
+    d.red=r; d.status='lista'; saveDrafts(); $('#pasteD').value='';
     pending=null; LS.set('rv_pending',''); $('#banner').hidden=true;
     renderCurso();
     const left=_drafts.filter(x=>x.status!=='lista').length;
     toast(left?`Cargada en "${(d.titulo||'').slice(0,40)}". Faltan ${left}`:'Cargada. ¡Están todas!');
-  }catch(e){ showErr('#cursoErr','No pude leer la respuesta. Copiala con el botón Copiar del bloque de código de Gemini.'); }
+  }catch(e){ $('#cursoErr').innerHTML='<div class="err">No pude leer la respuesta. Copiala con el botón Copiar del bloque de código de Gemini.</div>'; }
 }
 $('#loadD').onclick=()=>loadInto(null,$('#pasteD').value);
 $('#cursoBack').onclick=()=>showHome();
