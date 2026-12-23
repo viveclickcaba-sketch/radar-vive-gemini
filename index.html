@@ -259,6 +259,9 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
 .btn.big .bt{display:flex;flex-direction:column;line-height:1.25}
 .btn.big b{font-size:15px}
 .btn.big small{font-size:12px;font-weight:500;opacity:.8}
+.btn-red.big .num{background:rgba(255,255,255,.25)}
+.sep{display:flex;align-items:center;gap:10px;margin:14px 0 10px;font-size:12px;font-weight:600;color:var(--muted)}
+.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
 details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 details.more>summary{list-style:none;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px}
 details.more>summary::-webkit-details-marker{display:none}
@@ -402,6 +405,9 @@ details.more[open]>summary{margin-bottom:10px}
         <div id="srcRed"></div>
       </div>
       <div class="glass panel" id="askBox">
+        <button class="btn btn-red big" id="quickRed"><span class="num"><i class="ti ti-bolt"></i></span><span class="bt"><b>Redacción rápida</b><small>Nota y kit completo acá mismo, sin pegar nada</small></span></button>
+        <div id="quickMsg"></div>
+        <div class="sep">o con búsqueda en Google, en tu Gemini</div>
         <div class="duo">
           <button class="btn btn-gem big" id="redGem"><span class="num">1</span><span class="bt"><b>Redactar todo</b><small>Nota y todos los formatos, en tu Gemini</small></span></button>
           <button class="btn btn-white big" data-paste="#pasteR|#loadR"><span class="num">2</span><span class="bt"><b>Pegar respuesta</b><small>Copiá la respuesta en Gemini y tocá acá</small></span></button>
@@ -703,7 +709,7 @@ function promptRed(t,ctx,busca){
 Público: gente de ${C.corto}, de 20 a 45 años, que lee desde el celular. Si el tema es nacional, contá cómo impacta en ${C.corto}.
 Tema: "${t}"
 ${ctx?'Datos que ya tengo:\n'+ctx+'\n':''}
-${busca?'ANTES DE ESCRIBIR: buscá en Google información actualizada y verificada sobre el tema (datos oficiales, cifras, fechas, lugares, horarios, declaraciones de los protagonistas, antecedentes y qué pasa ahora). Usala para que la nota quede completa.\n':''}
+${busca?'':'SIN BUSCAR: usá solo los datos de arriba. No agregues cifras, fechas, nombres ni declaraciones que no estén ahí. Si hay poca info, hacé una nota más corta antes que inventar.\n'}${busca?'ANTES DE ESCRIBIR: buscá en Google información actualizada y verificada sobre el tema (datos oficiales, cifras, fechas, lugares, horarios, declaraciones de los protagonistas, antecedentes y qué pasa ahora). Usala para que la nota quede completa.\n':''}
 CÓMO ESCRIBIR (muy importante):
 - Español rioplatense natural, como habla un periodista porteño joven. Usá "vos". Nada de español neutro ni frases de traductor.
 - Frases cortas y directas. Cero relleno, cero frases hechas ("en un hecho sin precedentes", "no pasó desapercibido", "generó revuelo", "lo que tenés que saber", "te contamos").
@@ -938,16 +944,17 @@ function renderList(){
       return `<div class="glass item ${hot&&!a.old?'crit':''} ${sel.has(i)?'sel':''}" style="${a.old?'opacity:.55':''}"><div class="ck ${sel.has(i)?'on':''}" data-ck="${i}" role="checkbox" aria-checked="${sel.has(i)}" aria-label="Seleccionar">${sel.has(i)?'<i class="ti ti-check"></i>':''}</div><div class="ev-day"><b>${esc(x.dia||'')}</b><small>${esc(x.fecha||'')}</small><small>${esc(x.hora||'')}</small></div><div style="flex:1;min-width:0">
         ${oldTag}<h3>${esc(x.titulo)}</h3><div class="meta">${esc(x.categoria||'')}${x.lugar?' · '+esc(x.lugar):''}</div>
         <div class="desc">${esc(x.por_que||'')}</div>${src?`<div class="srcs">${src}</div>`:''}
-        <button class="btn btn-gem btn-sm" data-pick-item="${i}"><i class="ti ti-message-circle"></i> Redactar en mi Gemini</button></div></div>`;
+        <div class="row" style="gap:6px"><button class="btn btn-red btn-sm" data-quick-item="${i}"><i class="ti ti-bolt"></i> Redacción rápida</button><button class="btn btn-soft btn-sm" data-pick-item="${i}"><i class="ti ti-message-circle"></i> En mi Gemini</button></div></div></div>`;
     }
     const p=Number(x.puntaje)||0, [cls,lab]=level(p);
     return `<div class="glass item ${cls==='crit'&&!a.old?'crit':''} ${sel.has(i)?'sel':''}" style="${a.old?'opacity:.55':''}"><div class="ck ${sel.has(i)?'on':''}" data-ck="${i}" role="checkbox" aria-checked="${sel.has(i)}" aria-label="Seleccionar">${sel.has(i)?'<i class="ti ti-check"></i>':''}</div><div class="sc ${cls}">${p}<small>${lab}</small></div><div style="flex:1;min-width:0">
       ${oldTag}<h3>${esc(x.titulo)}</h3><div class="meta">${a.label&&!a.old?esc(a.label)+' · ':''}${esc(x.seccion||'')}${x.tendencia?' · '+esc(x.origen||'')+' '+esc(x.tendencia):''}${(x.fuentes||[]).length?' · '+x.fuentes.length+(x.fuentes.length===1?' fuente':' fuentes'):''}</div>
       <div class="desc">${esc(x.resumen||'')}${x.por_que?'<br><span style="color:rgba(255,255,255,.65)">Por qué pega: '+esc(x.por_que)+'</span>':''}</div>
       ${src?`<div class="srcs">${src}</div>`:''}
-      <button class="btn btn-gem btn-sm" data-pick-item="${i}"><i class="ti ti-message-circle"></i> Redactar en mi Gemini</button></div></div>`;
+      <div class="row" style="gap:6px"><button class="btn btn-red btn-sm" data-quick-item="${i}"><i class="ti ti-bolt"></i> Redacción rápida</button><button class="btn btn-soft btn-sm" data-pick-item="${i}"><i class="ti ti-message-circle"></i> En mi Gemini</button></div></div></div>`;
   }).join('');
   document.querySelectorAll('[data-pick-item]').forEach(b=>b.onclick=()=>pickItem(d.items[+b.dataset.pickItem]));
+  document.querySelectorAll('[data-quick-item]').forEach(b=>b.onclick=()=>pickItem(d.items[+b.dataset.quickItem],true));
   if($('#toggleOld')) $('#toggleOld').onclick=()=>{ showOld=!showOld; renderList(); };
   document.querySelectorAll('[data-ck]').forEach(c=>c.onclick=()=>{ const i=+c.dataset.ck; if(sel.has(i)) sel.delete(i); else { if(sel.size>=5){ toast('Máximo 5 temas por vez'); return; } sel.add(i); } refreshStep(); });
 }
@@ -956,14 +963,14 @@ function itemCtx(x){
   const when=[x.dia,x.fecha,x.hora,x.lugar].filter(Boolean).join(' · ');
   return [when, x.resumen||x.por_que||'', x.tendencia?('Tendencia: '+x.tendencia):'', f?('Fuentes:\n'+f):''].filter(Boolean).join('\n');
 }
-function pickItem(x){
+function pickItem(x, rapida){
   lastRed=null; sel.clear();
   const d=newDraft(x.titulo||'', itemCtx(x), 'esperando'); activeId=d.id; saveDrafts();
   $('#titulo').value=x.titulo||'';
   const f=(x.fuentes||[]).map(s=>(s.medio||'')+' '+(s.url||'')).join('\n');
   const when=[x.dia,x.fecha,x.hora,x.lugar].filter(Boolean).join(' · ');
   $('#ctx').value=[when, x.resumen||x.por_que||'', x.tendencia?('Tendencia: '+x.tendencia):'', f?('Fuentes:\n'+f):''].filter(Boolean).join('\n');
-  goStep('redaccion'); redGem();
+  goStep('redaccion'); if(rapida) quickRed(); else redGem();
 }
 $('#reSearch').onclick=()=>goStep('buscar');
 $('#clearList').onclick=()=>{ if(!confirm('¿Borrar esta lista y empezar de cero?')) return; try{ localStorage.removeItem(listKey()); }catch(e){} goStep('buscar'); toast('Lista borrada'); };
@@ -998,6 +1005,29 @@ async function redGem(){
   await openGemini(promptRed(t,$('#ctx').value.trim(),true),{ta:'#pasteR',btn:'#loadR',step:'redaccion'});
 }
 $('#redGem').onclick=redGem;
+
+/* Redacción rápida: usa la clave sin buscar en Google (no gasta el cupo de búsqueda) */
+async function quickRed(){
+  const t=$('#titulo').value.trim();
+  if(!t){ $('#err').innerHTML='<div class="err">Falta el tema. Volvé un paso y escribilo.</div>'; return; }
+  if(!cfg().key){ $('#quickMsg').innerHTML='<div class="note">Para la Redacción rápida pegá tu clave de Gemini en Ajustes (⚙️). Es una sola vez por celu.</div>'; openSettings(); return; }
+  if(!activeDraft()){ const d=newDraft(t,$('#ctx').value.trim(),'esperando'); activeId=d.id; saveDrafts(); }
+  const b=$('#quickRed'), lbl=b.innerHTML; b.disabled=true;
+  b.innerHTML='<span class="num"><span class="spin"></span></span><span class="bt"><b>Redactando…</b><small>Armando la nota y el kit, tarda unos segundos</small></span>';
+  $('#err').innerHTML=''; $('#quickMsg').innerHTML='';
+  try{
+    let res;
+    try{ res=await gemini(promptRed(t,$('#ctx').value.trim(),false),false); }
+    catch(e){ if(/429|503|overloaded/i.test(e.message)){ await new Promise(r=>setTimeout(r,2500)); res=await gemini(promptRed(t,$('#ctx').value.trim(),false),false); } else throw e; }
+    setRed(parseJSON(res.text));
+    toast('¡Listo! Nota y kit armados');
+  }catch(e){
+    const cupo=/429/.test(e.message);
+    $('#quickMsg').innerHTML=`<div class="err">${cupo?'Se terminó el cupo de Gemini por ahora.':'No salió la Redacción rápida.'} Usá el camino de siempre: tocá <b>① Redactar todo</b> acá abajo.<div class="small" style="margin-top:4px">${esc(e.message)}</div></div>`;
+  }
+  b.disabled=false; b.innerHTML=lbl;
+}
+$('#quickRed').onclick=quickRed;
 if($('#ctx')) $('#ctx').addEventListener('input',showSrcRed);
 function setRed(r){
   if(!r||!r.nota) throw new Error('sin nota');
