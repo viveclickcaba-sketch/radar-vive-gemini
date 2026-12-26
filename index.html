@@ -64,7 +64,7 @@ h2{font-weight:800;font-size:20px;margin:0 0 12px}
 
 /* Inicio */
 .opts{display:grid;gap:14px}
-@media(min-width:760px){.opts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:760px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .opt{display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:170px;padding:22px;text-align:left;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
 @media(min-width:760px){.opt{min-height:240px}}
 .opt:hover{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.09);transform:translateY(-2px)}
@@ -262,6 +262,8 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
 .btn-red.big .num{background:rgba(255,255,255,.25)}
 .sep{display:flex;align-items:center;gap:10px;margin:14px 0 10px;font-size:12px;font-weight:600;color:var(--muted)}
 .sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
+.opt-fast{border-color:rgba(255,40,40,.55)}
+.opt-fast .ic{background:var(--red,#ff1a1a);color:#fff}
 details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 details.more>summary{list-style:none;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px}
 details.more>summary::-webkit-details-marker{display:none}
@@ -301,6 +303,7 @@ details.more[open]>summary{margin-bottom:10px}
     <h1>¿Por dónde empezamos?</h1>
     <button class="glass curso-chip" id="cursoChip" hidden><i class="ti ti-stack-2" style="font-size:22px;color:var(--acc)"></i><div><b>En curso</b><div class="small">Tus redacciones sin terminar</div></div><span class="n" id="cursoN">0</span></button>
     <div class="opts">
+      <button class="glass opt opt-fast" data-flow="rapido"><div class="ic"><i class="ti ti-bolt"></i></div><div><b>Rápido</b><span>Pegá lo que tengas (texto, tuit, gacetilla o link) y sale el kit completo.</span><div class="go">Empezar <i class="ti ti-arrow-right"></i></div></div></button>
       <button class="glass opt" data-flow="contenido"><div class="ic"><i class="ti ti-pencil"></i></div><div><b>Contenido</b><span>Redacción única: pegás la info (un video viral, una gacetilla, un dato) y armás todo.</span><div class="go">Empezar <i class="ti ti-arrow-right"></i></div></div></button>
       <button class="glass opt" data-flow="ranking"><div class="ic"><i class="ti ti-chart-bar"></i></div><div><b>Ranking</b><span>Lo más fuerte de hoy y las tendencias, ordenado por puntaje.</span><div class="go">Empezar <i class="ti ti-arrow-right"></i></div></div></button>
       <button class="glass opt" data-flow="agenda"><div class="ic"><i class="ti ti-calendar-event"></i></div><div><b>Agenda</b><span>El top 7 de la semana: fútbol, política, eventos y fechas clave.</span><div class="go">Empezar <i class="ti ti-arrow-right"></i></div></div></button>
@@ -351,6 +354,16 @@ details.more[open]>summary{margin-bottom:10px}
         <div class="city-card cc-lp" data-pick="lp"><span>La Plata</span></div>
       </div>
       <p class="small" id="cityNote" style="margin-top:12px"></p>
+    </div>
+
+    <!-- Paso: pegar (Rápido) -->
+    <div class="step glass panel" data-step="pegar" hidden>
+      <label class="lbl" for="rapTxt">Pegá lo que tengas</label>
+      <textarea id="rapTxt" placeholder="Un texto, un tuit, una gacetilla o el link de una nota…" style="min-height:150px"></textarea>
+      <button class="btn btn-soft btn-sm" id="rapPaste" style="margin:8px 0 12px"><i class="ti ti-clipboard"></i> Pegar lo que copié</button>
+      <button class="btn btn-red big" id="rapGo"><span class="num"><i class="ti ti-bolt"></i></span><span class="bt"><b>Armar kit</b><small>Título, nota y todos los formatos, de una</small></span></button>
+      <div id="rapMsg"></div>
+      <p class="small" style="margin-top:10px">Ciudad: <b id="rapCity"></b> (cambiala arriba). Si pegás solo un link, Gemini abre la página y lee la nota.</p>
     </div>
 
     <!-- Paso: info (Contenido) -->
@@ -591,12 +604,13 @@ function srcLinks(list, titulo, max){
 }
 
 /* ---------- Gemini ---------- */
-async function gemini(prompt, search){
+async function gemini(prompt, search, leeLinks){
   const c=cfg();
   if(!c.key){ openSettings(); throw new Error('Primero pegá tu clave de Gemini en Ajustes.'); }
   const body={ contents:[{role:'user',parts:[{text:prompt}]}], generationConfig:{temperature:0.5} };
-  if(!search) body.generationConfig.responseMimeType='application/json';
+  if(!search && !leeLinks) body.generationConfig.responseMimeType='application/json';
   if(search) body.tools=[{google_search:{}}];
+  if(leeLinks) body.tools=(body.tools||[]).concat([{url_context:{}}]);
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(c.model)+':generateContent',{
     method:'POST', headers:{'Content-Type':'application/json','x-goog-api-key':c.key}, body:JSON.stringify(body)
   });
@@ -707,7 +721,7 @@ function promptRed(t,ctx,busca){
   const C=CITIES[redCity];
   return `Sos redactor y community manager de ${C.medio}, un medio digital de ${C.nombre} con mucha llegada en Instagram. Hoy es ${hoy()}.
 Público: gente de ${C.corto}, de 20 a 45 años, que lee desde el celular. Si el tema es nacional, contá cómo impacta en ${C.corto}.
-Tema: "${t}"
+${t?'Tema: "'+t+'"':'Tema: sacalo vos de los datos de abajo. Elegí lo más noticioso.'}
 ${ctx?'Datos que ya tengo:\n'+ctx+'\n':''}
 ${busca?'':'SIN BUSCAR: usá solo los datos de arriba. No agregues cifras, fechas, nombres ni declaraciones que no estén ahí. Si hay poca info, hacé una nota más corta antes que inventar.\n'}${busca?'ANTES DE ESCRIBIR: buscá en Google información actualizada y verificada sobre el tema (datos oficiales, cifras, fechas, lugares, horarios, declaraciones de los protagonistas, antecedentes y qué pasa ahora). Usala para que la nota quede completa.\n':''}
 CÓMO ESCRIBIR (muy importante):
@@ -795,11 +809,12 @@ if(!CITIES[city]) city='caba';
 let redCity=city, tab='noticias', lastRed=null, flow=null, stepIdx=0, filt='Todos', pending=null, activeId=null, sel=new Set(), lastListFlow=null, maxIdx=0, showOld=false;
 const rankKey=()=> tab==='noticias' ? 'noticias_'+city : 'tendencias';
 const FLOWS={
+  rapido:{name:'Rápido', steps:['pegar','publicar']},
   contenido:{name:'Contenido', steps:['ciudad','info','redaccion','publicar']},
   ranking:{name:'Ranking', steps:['ciudad','buscar','elegir','redaccion','publicar']},
   agenda:{name:'Agenda', steps:['ciudad','buscar','elegir','redaccion','publicar']}
 };
-const TITLES={ciudad:'Elegí la ciudad',info:'Contá de qué se trata',buscar:'Buscá lo más fuerte',elegir:'Elegí el tema',redaccion:'Redactá la nota',publicar:'Publicá'};
+const TITLES={pegar:'Pegá y listo',ciudad:'Elegí la ciudad',info:'Contá de qué se trata',buscar:'Buscá lo más fuerte',elegir:'Elegí el tema',redaccion:'Redactá la nota',publicar:'Publicá'};
 
 /* ---------- Ciudad ---------- */
 function setCity(c){
@@ -835,10 +850,11 @@ function refreshStep(){
   const s=curStep(); let nextTxt=null, nextOk=true;
   if(s==='ciudad'){ $('#cityNote').textContent= flow==='ranking' ? 'Las tendencias y TT son de todo el país; las noticias, de la ciudad que elijas.' : 'Tocá una ciudad para seguir.'; nextTxt='Seguir con '+CITIES[city].corto; }
   if(s==='info'){ nextTxt='Siguiente: redactar'; }
+  if(s==='pegar'){ $('#rapCity').textContent=CITIES[city].nombre; if(lastRed) nextTxt='Ver el kit'; }
   if(s==='buscar'){ setupBuscar(); const d=loadList(); if(d&&d.items&&d.items.length) nextTxt='Ver la lista ('+d.items.length+')'; }
   if(s==='elegir'){ renderList(); if(sel.size) nextTxt=sel.size===1?'Redactar el seleccionado en mi Gemini':'Redactar '+sel.size+' seleccionados en mi Gemini'; }
   if(s==='redaccion'){ setupRedaccion(); if(lastRed) nextTxt='Siguiente: publicar'; }
-  if(s==='publicar'){ renderPublicar(); }
+  if(s==='publicar'){ renderPublicar(); $('#toList').innerHTML= flow==='rapido' ? '<i class="ti ti-bolt"></i> Armar otro' : '<i class="ti ti-list"></i> Volver a la lista'; }
   $('#nextbar').hidden=!nextTxt; if(nextTxt) $('#next').innerHTML=esc(nextTxt)+' <i class="ti ti-arrow-right"></i>';
 }
 function nextStep(){
@@ -852,7 +868,7 @@ $('#next').onclick=nextStep;
 $('#fwd').onclick=()=>{ if(stepIdx<maxIdx){ stepIdx++; renderStep(); } };
 $('#back').onclick=()=>{ if(stepIdx===0) showHome(); else { stepIdx--; renderStep(); } };
 $('#home').onclick=showHome;
-document.querySelectorAll('[data-flow]').forEach(b=>b.onclick=()=>{ sel.clear(); lastRed=null; activeId=null; if(b.dataset.flow==='contenido'){ $('#titulo').value=''; $('#ctx').value=''; } startFlow(b.dataset.flow); });
+document.querySelectorAll('[data-flow]').forEach(b=>b.onclick=()=>{ sel.clear(); lastRed=null; activeId=null; if(b.dataset.flow==='contenido'||b.dataset.flow==='rapido'){ $('#titulo').value=''; $('#ctx').value=''; } if(b.dataset.flow==='rapido'){ $('#rapTxt').value=''; $('#rapMsg').innerHTML=''; } startFlow(b.dataset.flow); });
 
 /* ---------- Ida y vuelta con Gemini ---------- */
 async function openGemini(prompt, target){
@@ -1028,6 +1044,43 @@ async function quickRed(){
   b.disabled=false; b.innerHTML=lbl;
 }
 $('#quickRed').onclick=quickRed;
+
+/* Modo Rápido: una sola caja → título, nota y kit */
+$('#rapPaste').onclick=async()=>{
+  try{ const t=await navigator.clipboard.readText(); if(t){ $('#rapTxt').value=t; toast('Pegado'); return; } }catch(e){}
+  $('#rapTxt').focus(); toast('Mantené apretado en la caja y tocá Pegar');
+};
+$('#rapGo').onclick=async()=>{
+  const txt=$('#rapTxt').value.trim();
+  if(!txt){ $('#rapMsg').innerHTML='<div class="err">Pegá algo en la caja primero.</div>'; return; }
+  if(!cfg().key){ $('#rapMsg').innerHTML='<div class="note">Para el modo Rápido pegá tu clave de Gemini en Ajustes (⚙️). Es una sola vez por celu.</div>'; openSettings(); return; }
+  const hayLink=/https?:\/\/\S+/.test(txt);
+  const ctx=txt+(hayLink?'\n\nAbrí y leé los links de arriba: de ahí sacá la información.':'');
+  redCity=city; lastRed=null; activeId=null;
+  $('#titulo').value=''; $('#ctx').value=txt;
+  const b=$('#rapGo'), lbl=b.innerHTML; b.disabled=true;
+  b.innerHTML='<span class="num"><span class="spin"></span></span><span class="bt"><b>Armando el kit…</b><small>Tarda unos segundos</small></span>';
+  $('#rapMsg').innerHTML='';
+  try{
+    const pr=promptRed('',ctx,false); let res;
+    try{ res=await gemini(pr,false,hayLink); }
+    catch(e){
+      if(hayLink && /\b400\b/.test(e.message)){ toast('No pude abrir el link: armo con el texto'); res=await gemini(pr,false,false); }
+      else if(/429|503|overloaded/i.test(e.message)){ await new Promise(r=>setTimeout(r,2500)); res=await gemini(pr,false,hayLink); }
+      else throw e;
+    }
+    const r=parseJSON(res.text);
+    if(!r||!r.nota||!r.nota.titulo) throw new Error('La respuesta vino incompleta. Probá de nuevo.');
+    $('#titulo').value=r.nota.titulo;
+    setRed(r);
+    toast('¡Listo! Kit armado');
+    goStep('publicar');
+  }catch(e){
+    const cupo=/429/.test(e.message);
+    $('#rapMsg').innerHTML=`<div class="err">${cupo?'Se terminó el cupo de Gemini por ahora.':'No salió el kit.'} Probá de nuevo en un rato o usá <b>Contenido</b> desde el inicio (con tu Gemini).<div class="small" style="margin-top:4px">${esc(e.message)}</div></div>`;
+  }
+  b.disabled=false; b.innerHTML=lbl;
+};
 if($('#ctx')) $('#ctx').addEventListener('input',showSrcRed);
 function setRed(r){
   if(!r||!r.nota) throw new Error('sin nota');
@@ -1135,7 +1188,7 @@ $('#wpLink').addEventListener('click',async()=>{
   toast(ok?'Cuerpo copiado: pegalo en WordPress con Ctrl + V':'No se pudo copiar: usá Copiar nota');
 });
 $('#doneOne').onclick=()=>{ removeDraft(activeId); activeId=null; lastRed=null; $('#seoBox').innerHTML=''; toast('Listo, se sacó de En curso'); if(drafts().length) showCurso(); else if(flow==='ranking'||flow==='agenda') goStep('elegir'); else showHome(); };
-$('#toList').onclick=()=>{ if(flow==='ranking'||flow==='agenda') goStep('elegir'); else if(lastListFlow){ startFlow(lastListFlow); goStep('elegir'); } else showHome(); };
+$('#toList').onclick=()=>{ if(flow==='rapido'){ lastRed=null; activeId=null; $('#rapTxt').value=''; $('#rapMsg').innerHTML=''; startFlow('rapido'); return; } if(flow==='ranking'||flow==='agenda') goStep('elegir'); else if(lastListFlow){ startFlow(lastListFlow); goStep('elegir'); } else showHome(); };
 $('#toCurso').onclick=()=>showCurso();
 
 /* ---------- Redacciones en curso ---------- */
